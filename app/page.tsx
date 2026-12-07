@@ -1,69 +1,2052 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+} from "react";
+
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+} from "framer-motion";
+
+import Image from "next/image";
+import Link from "next/link";
+
+import {
+  Home,
+  UsersRound,
+  UserRound,
+  LayoutGrid,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Camera,
+  GraduationCap,
+  BookOpen,
+  Network,
+  Ellipsis,
+  LockKeyhole,
+  LogIn,
+  FolderOpen,
+  LayoutDashboard,
+  ChartNoAxesColumn,
+} from "lucide-react";
+
+import { FaInstagram } from "react-icons/fa";
+
+// ========================================
+// DYNAMIC COLOR THEMES
+// ========================================
+
+const THEMES = [
+  {
+    name: "Orange",
+    primary: "#F97316",
+    light: "#FDBA74",
+    dark: "#C2410C",
+  },
+  {
+    name: "Green",
+    primary: "#22C55E",
+    light: "#86EFAC",
+    dark: "#15803D",
+  },
+  {
+    name: "Blue",
+    primary: "#3B82F6",
+    light: "#93C5FD",
+    dark: "#1D4ED8",
+  },
+  {
+    name: "Gold",
+    primary: "#D4AF37",
+    light: "#F5D78E",
+    dark: "#B8860B",
+  },
+];
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const THEME_INTERVAL = 5000;
+const CAROUSEL_INTERVAL = 3000;
+
+// ========================================
+// DATA PESERTA MAGANG
+// ========================================
+
+const members = [
+  {
+    id: 1,
+    name: "I Putu Gede Surya Pratama, S.Kom.",
+    role: "Asisten Pranata Komputer",
+    studyProgram: "Teknologi Informasi",
+    university: "Universitas Udayana",
+    image: "/member-1.png",
+    instagram: "",
+  },
+  {
+    id: 2,
+    name: "I Gede Yogananda Adi Baskara, S.Kom.",
+    role: "Asisten Pranata Komputer",
+    studyProgram: "Informatika",
+    university: "Universitas Udayana",
+    image: "/member-2.png",
+    instagram: "",
+  },
+  {
+    id: 3,
+    name: "Ni Luh Putu Astri Purnami, S.E.",
+    role: "Asisten Statistisi",
+    studyProgram: "Ekonomi",
+    university: "Universitas Udayana",
+    image: "/member-3.png",
+    instagram: "",
+  },
+  {
+    id: 4,
+    name: "Enjelina Hutabarat, S.E.",
+    role: "Asisten Statistisi",
+    studyProgram: "Ekonomi",
+    university: "Universitas Sriwijaya",
+    image: "/member-4.png",
+    instagram: "",
+  },
+  {
+    id: 5,
+    name: "Ni Wayan Utari Nopsiani, S.M.",
+    role: "Staf Umum",
+    studyProgram: "Manajemen",
+    university: "Universitas Pendidikan Ganesha",
+    image: "/member-5.png",
+    instagram: "",
+  },
+  {
+    id: 6,
+    name: "Graytamarindi Vista Cahya Pramudita, S.Ap.",
+    role: "Staf Umum",
+    studyProgram: "Administrasi Publik",
+    university: "Universitas Brawijaya",
+    image: "/member-6.jpg",
+    instagram: "",
+  },
+  {
+    id: 7,
+    name: "Komang Try Oktaviani, S.Ak.",
+    role: "Asisten Pengelola Barang dan Jasa",
+    studyProgram: "Akuntansi",
+    university: "Universitas Pendidikan Ganesha",
+    image: "/member-7.png",
+    instagram: "",
+  },
+  {
+    id: 8,
+    name: "Ni Komang Ririn Wulandari, S.M.",
+    role: "Asisten Pengelola Keuangan",
+    studyProgram: "Manajemen",
+    university: "Universitas Pendidikan Ganesha",
+    image: "/member-8.png",
+    instagram: "",
+  },
+];
+
+// ========================================
+// DATA KEGIATAN
+// ========================================
+
+const activities = [
+  {
+    id: 1,
+    title: "Pengenalan Lingkungan Kerja",
+    category: "Orientasi",
+    description:
+      "Mengenal lingkungan kerja dan kegiatan di BPS Kabupaten Karangasem.",
+    image: "/activity-1.jpg",
+  },
+  {
+    id: 2,
+    title: "Pengolahan Data Statistik",
+    category: "Statistik",
+    description:
+      "Belajar dan berkontribusi dalam kegiatan pengolahan data statistik.",
+    image: "/activity-2.jpg",
+  },
+  {
+    id: 3,
+    title: "Kolaborasi dan Pengembangan",
+    category: "Kolaborasi",
+    description:
+      "Mengembangkan keterampilan melalui kolaborasi dan proyek bersama.",
+    image: "/activity-3.jpg",
+  },
+];
+
+// ========================================
+// BOTTOM NAVIGATION
+// ========================================
+
+const navigation = [
+  {
+    id: "home",
+    label: "Home",
+    icon: Home,
+  },
+  {
+    id: "team",
+    label: "Team",
+    icon: UserRound,
+  },
+  {
+    id: "leadership",
+    label: "Leader",
+    icon: Network,
+  },
+  {
+    id: "activities",
+    label: "Kegiatan",
+    icon: LayoutGrid,
+  },
+  { id: "others", label: "Lainnya", icon: Ellipsis },
+];
+
+// ========================================
+// ANIMATION
+// ========================================
+
+const fadeUp = {
+  hidden: {
+    opacity: 0,
+    y: 35,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
+// ========================================
+// DYNAMIC THEME STYLES
+// ========================================
+
+function DynamicThemeStyles() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <style>{`
+      /* ========================================
+         REGISTER CSS COLOR VARIABLES
+      ======================================== */
+
+      @property --mh-primary {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #F97316;
+      }
+
+      @property --mh-light {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #FDBA74;
+      }
+
+      @property --mh-dark {
+        syntax: "<color>";
+        inherits: true;
+        initial-value: #C2410C;
+      }
+
+      /* ========================================
+         GLOBAL THEME TRANSITION
+      ======================================== */
+
+      .magang-theme {
+        transition:
+          --mh-primary 1200ms ease-in-out,
+          --mh-light 1200ms ease-in-out,
+          --mh-dark 1200ms ease-in-out;
+
+        --mh-bg: #09090B;
+        --mh-card: #141316;
+      }
+
+      .magang-theme ::selection {
+        background-color: var(--mh-primary);
+        color: #09090B;
+      }
+
+      .magang-theme :focus-visible {
+        outline: 2px solid var(--mh-primary);
+        outline-offset: 4px;
+      }
+
+      /* ========================================
+         TEXT COLORS
+      ======================================== */
+
+      .mh-text {
+        color: var(--mh-primary);
+        transition: color 1200ms ease-in-out;
+      }
+
+      .mh-text-light {
+        color: var(--mh-light);
+        transition: color 1200ms ease-in-out;
+      }
+
+      .mh-gradient-text {
+        background-image: linear-gradient(
+          120deg,
+          var(--mh-primary),
+          var(--mh-light),
+          var(--mh-primary)
+        );
+
+        background-size: 200% 200%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+
+        animation: mhGradientMove 6s ease-in-out infinite;
+      }
+
+      /* ========================================
+         BACKGROUND COLORS
+      ======================================== */
+
+      .mh-bg-solid {
+        background-color: var(--mh-primary);
+        transition: background-color 1200ms ease-in-out;
+      }
+
+      .mh-bg-soft {
+        background-color: color-mix(
+          in srgb,
+          var(--mh-primary) 10%,
+          transparent
+        );
+
+        transition: background-color 1200ms ease-in-out;
+      }
+
+      .mh-bg-subtle {
+        background-color: color-mix(
+          in srgb,
+          var(--mh-primary) 5%,
+          transparent
+        );
+      }
+
+      .mh-bg-dark {
+        background-color: color-mix(
+          in srgb,
+          var(--mh-dark) 8%,
+          transparent
+        );
+      }
+
+      /* ========================================
+         BORDER COLORS
+      ======================================== */
+
+      .mh-border {
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 20%,
+          transparent
+        );
+
+        transition: border-color 1200ms ease-in-out;
+      }
+
+      .mh-border-strong {
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 40%,
+          transparent
+        );
+
+        transition: border-color 1200ms ease-in-out;
+      }
+
+      .mh-border-soft {
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 12%,
+          transparent
+        );
+
+        transition: border-color 1200ms ease-in-out;
+      }
+
+      .mh-border-hover:hover {
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 50%,
+          transparent
+        );
+      }
+
+      /* ========================================
+         GLOW EFFECTS
+      ======================================== */
+
+      .mh-glow {
+        box-shadow: 0 0 30px color-mix(
+          in srgb,
+          var(--mh-primary) 10%,
+          transparent
+        );
+
+        transition: box-shadow 1200ms ease-in-out;
+      }
+
+      .mh-glow-strong {
+        box-shadow: 0 0 12px var(--mh-primary);
+
+        transition: box-shadow 1200ms ease-in-out;
+      }
+
+      .mh-top-line {
+        background-image: linear-gradient(
+          90deg,
+          transparent,
+          var(--mh-light),
+          transparent
+        );
+      }
+
+      /* ========================================
+         BUTTONS
+      ======================================== */
+
+      .mh-arrow {
+        color: var(--mh-primary);
+        background-color: var(--mh-card);
+
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 40%,
+          transparent
+        );
+
+        transition:
+          color 350ms ease,
+          background-color 350ms ease,
+          border-color 1200ms ease-in-out;
+      }
+
+      .mh-arrow:hover {
+        background-color: var(--mh-primary);
+        color: #09090B;
+      }
+
+      .mh-social {
+        color: var(--mh-primary);
+
+        border-color: color-mix(
+          in srgb,
+          var(--mh-primary) 25%,
+          transparent
+        );
+
+        background-color: color-mix(
+          in srgb,
+          var(--mh-primary) 6%,
+          transparent
+        );
+
+        transition:
+          color 500ms ease,
+          border-color 1200ms ease-in-out,
+          background-color 500ms ease;
+      }
+
+      .mh-social:hover {
+        color: var(--mh-light);
+
+        background-color: color-mix(
+          in srgb,
+          var(--mh-primary) 15%,
+          transparent
+        );
+      }
+
+      .mh-hover-text:hover {
+        color: var(--mh-primary);
+      }
+
+      /* ========================================
+         HERO BACKGROUND
+      ======================================== */
+
+      .mh-hero-glow {
+        background-image: radial-gradient(
+          ellipse at bottom right,
+          color-mix(
+            in srgb,
+            var(--mh-primary) 12%,
+            transparent
+          ),
+          transparent 65%
+        );
+      }
+
+      .mh-grid-pattern {
+        background-image:
+          linear-gradient(
+            var(--mh-primary) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            90deg,
+            var(--mh-primary) 1px,
+            transparent 1px
+          );
+
+        background-size: 50px 50px;
+      }
+
+      .mh-placeholder {
+        background-image: radial-gradient(
+          circle,
+          color-mix(
+            in srgb,
+            var(--mh-primary) 12%,
+            transparent
+          ),
+          #141316
+        );
+      }
+
+      /* ========================================
+         ANIMATED STATISTICAL CHART
+      ======================================== */
+
+      .magang-chart-bar {
+        opacity: 0.08;
+
+        transform-box: fill-box;
+        transform-origin: center bottom;
+
+        animation:
+          magangBarGrow 6s ease-in-out infinite;
+
+        transition: fill 1200ms ease-in-out;
+      }
+
+      .magang-chart-line {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        opacity: 0;
+
+        animation:
+          magangLineDraw 8s ease-in-out infinite;
+
+        transition: stroke 1200ms ease-in-out;
+      }
+
+      .magang-chart-secondary {
+        animation-delay: 1.5s;
+      }
+
+      .magang-chart-point {
+        opacity: 0;
+
+        transform-box: fill-box;
+        transform-origin: center;
+
+        animation:
+          magangPointPulse 8s ease-in-out infinite;
+
+        transition: fill 1200ms ease-in-out;
+      }
+
+      /* ========================================
+         KEYFRAMES
+      ======================================== */
+
+      @keyframes mhGradientMove {
+        0%, 100% {
+          background-position: 0% 50%;
+        }
+
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      @keyframes magangBarGrow {
+        0%, 100% {
+          transform: scaleY(0.15);
+          opacity: 0.04;
+        }
+
+        35%, 70% {
+          transform: scaleY(1);
+          opacity: 0.22;
+        }
+      }
+
+      @keyframes magangLineDraw {
+        0% {
+          stroke-dashoffset: 1;
+          opacity: 0;
+        }
+
+        10% {
+          opacity: 0.45;
+        }
+
+        55%, 80% {
+          stroke-dashoffset: 0;
+          opacity: 0.45;
+        }
+
+        100% {
+          stroke-dashoffset: 0;
+          opacity: 0;
+        }
+      }
+
+      @keyframes magangPointPulse {
+        0%, 12%, 100% {
+          opacity: 0;
+          transform: scale(0.5);
+        }
+
+        35%, 70% {
+          opacity: 0.65;
+          transform: scale(1);
+        }
+      }
+
+      /* ========================================
+         REDUCED MOTION ACCESSIBILITY
+      ======================================== */
+
+      @media (prefers-reduced-motion: reduce) {
+        .magang-theme {
+          transition: none;
+        }
+
+        .magang-theme * {
+          transition-duration: 0s !important;
+        }
+
+        .mh-gradient-text {
+          animation: none;
+        }
+
+        .magang-chart-bar {
+          animation: none;
+          transform: none;
+          opacity: 0.15;
+        }
+
+        .magang-chart-line {
+          animation: none;
+          stroke-dashoffset: 0;
+          opacity: 0.4;
+        }
+
+        .magang-chart-point {
+          animation: none;
+          opacity: 0.45;
+        }
+      }
+    `}</style>
+  );
+}
+
+// ========================================
+// IMAGE WITH FALLBACK
+// ========================================
+
+function ProfileImage({
+  src,
+  alt,
+  type = "profile",
+}: {
+  src: string;
+  alt: string;
+  type?: "profile" | "activity" | "team";
+}) {
+  const [error, setError] = useState(false);
+
+  const PlaceholderIcon =
+    type === "profile"
+      ? UserRound
+      : type === "team"
+        ? UsersRound
+        : Camera;
+
+  if (error) {
+    return (
+      <div className="mh-placeholder flex h-full w-full flex-col items-center justify-center gap-4">
+        <PlaceholderIcon
+          size={60}
+          strokeWidth={1}
+          className="mh-text opacity-60"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+
+        <span className="font-mono text-xs tracking-widest text-zinc-500">
+          IMAGE PLACEHOLDER
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={
+        type === "activity"
+          ? "(max-width: 768px) 100vw, 400px"
+          : "(max-width: 768px) 90vw, 340px"
+      }
+      onError={() => setError(true)}
+      className="object-cover"
+    />
+  );
+}
+
+// ========================================
+// TEAM CAROUSEL
+// ========================================
+
+function TeamCarousel() {
+  const [[active, direction], setSlide] =
+    useState([0, 1]);
+
+  const reduceMotion = useReducedMotion();
+
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  const total = members.length;
+  const member = members[active];
+
+  // ========================================
+  // AUTOMATIC CAROUSEL
+  // ========================================
+
+  useEffect(() => {
+    if (
+      paused ||
+      hovered ||
+      focused ||
+      reduceMotion ||
+      total < 2
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setSlide(([index]) => [
+          (index + 1) % total,
+          1,
+        ]);
+      }
+    }, CAROUSEL_INTERVAL);
+
+    return () => window.clearInterval(timer);
+  }, [
+    active,
+    paused,
+    hovered,
+    focused,
+    reduceMotion,
+    total,
+  ]);
+
+  // ========================================
+  // CAROUSEL CONTROLS
+  // ========================================
+
+  const move = (step: number) => {
+    setSlide(([index]) => [
+      (index + step + total) % total,
+      step,
+    ]);
+  };
+
+  const select = (index: number) => {
+    setSlide(([current]) => [
+      index,
+      index >= current ? 1 : -1,
+    ]);
+  };
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Profil peserta magang"
+      className="mx-auto max-w-5xl"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (
+          !event.currentTarget.contains(
+            event.relatedTarget
+          )
+        ) {
+          setFocused(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key === "ArrowLeft" ||
+          event.key === "ArrowRight"
+        ) {
+          event.preventDefault();
+
+          move(
+            event.key === "ArrowLeft" ? -1 : 1
+          );
+        }
+      }}
+    >
+      <div className="relative flex items-center justify-center gap-3 sm:gap-6">
+        {/* ========================================
+            SIDE PROFILE CARDS
+        ======================================== */}
+
+        {[-1, 1].map((step) => {
+          const neighbor =
+            members[(active + step + total) % total];
+
+          return (
+            <button
+              key={step}
+              type="button"
+              onClick={() => move(step)}
+              aria-label={`Lihat profil ${neighbor.name}`}
+              className={`mh-border mh-border-hover absolute top-1/2 hidden w-[23%] -translate-y-1/2 overflow-hidden rounded-2xl border bg-[#141316] opacity-40 transition-opacity duration-300 hover:opacity-80 md:block ${
+                step < 0 ? "left-0" : "right-0"
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+              <div className="relative aspect-[3/4] overflow-hidden">
+                <ProfileImage
+                  key={neighbor.id}
+                  src={neighbor.image}
+                  alt={neighbor.name}
+                />
+              </div>
+
+              <div className="p-4 text-center">
+                <p className="font-semibold text-white">
+                  {neighbor.name}
+                </p>
+
+                <p className="mh-text mt-1 text-xs uppercase">
+                  {neighbor.role}
+                </p>
+
+                <p className="mt-1 text-xs text-zinc-400">
+                  {neighbor.university}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+
+        {/* ========================================
+            PREVIOUS BUTTON
+        ======================================== */}
+
+        <button
+          type="button"
+          onClick={() => move(-1)}
+          aria-label="Profil sebelumnya"
+          className="mh-arrow absolute left-0 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border shadow-lg md:left-[24%]"
+        >
+          <ChevronLeft size={24} />
+        </button>
+
+        {/* ========================================
+            MAIN PROFILE CARD
+        ======================================== */}
+
+        <div className="relative z-20 w-full max-w-[340px] overflow-hidden px-1 py-4 md:w-[40%]">
+          <AnimatePresence
+            initial={false}
+            mode="wait"
+            custom={direction}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            <motion.article
+              key={member.id}
+              custom={direction}
+              variants={{
+                enter: (dir: number) => ({
+                  x: reduceMotion ? 0 : dir * 75,
+                  opacity: 0,
+                  scale: reduceMotion ? 1 : 0.94,
+                }),
+
+                center: {
+                  x: 0,
+                  opacity: 1,
+                  scale: 1,
+                },
+
+                exit: (dir: number) => ({
+                  x: reduceMotion ? 0 : -dir * 75,
+                  opacity: 0,
+                  scale: reduceMotion ? 1 : 0.94,
+                }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                duration: reduceMotion ? 0 : 0.28,
+                ease: "easeInOut",
+              }}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${active + 1} dari ${total}`}
+              className="mh-border-strong mh-glow relative overflow-hidden rounded-3xl border bg-[#141316]"
+            >
+              {/* TOP COLOR DECORATION */}
+
+              <div className="mh-top-line pointer-events-none absolute inset-x-0 top-0 h-px" />
+
+              {/* DYNAMIC AMBIENT GLOW */}
+
+              <div className="mh-bg-soft pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full blur-[80px]" />
+
+              {/* PROFILE IMAGE */}
+
+              <div className="mh-border relative mx-auto mt-3 aspect-[3/4] w-[calc(100%_-_24px)] max-w-[216px] overflow-hidden rounded-xl border">
+                <ProfileImage
+                  src={member.image}
+                  alt={member.name}
+                />
+              </div>
+
+              {/* PROFILE INFORMATION */}
+
+              <div className="relative px-4 pb-5 pt-3 text-center sm:px-5">
+                <h3 className="text-xl font-bold text-white sm:text-2xl">
+                  {member.name}
+                </h3>
+
+                <p className="mh-text mt-2 text-xs font-semibold uppercase tracking-wider">
+                  {member.role}
+                </p>
+
+                <div className="mt-4 space-y-3 text-left text-sm text-zinc-300">
+                  {/* STUDY PROGRAM */}
+
+                  <div className="flex items-start gap-2.5">
+                    <BookOpen
+                      size={16}
+                      className="mh-text mt-0.5 shrink-0"
+                    />
+
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-zinc-500">
+                        Program Studi
+                      </p>
+
+                      <p className="break-words">
+                        {member.studyProgram}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* UNIVERSITY */}
+
+                  <div className="flex items-start gap-2.5">
+                    <GraduationCap
+                      size={17}
+                      className="mh-text mt-0.5 shrink-0"
+                    />
+
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-zinc-500">
+                        Universitas
+                      </p>
+
+                      <p className="break-words">
+                        {member.university}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* INSTAGRAM */}
+
+                <div className="mh-border-soft mt-4 border-t pt-3">
+                  {member.instagram ? (
+                    <a
+                      href={member.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mh-social inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
+                    >
+                      <FaInstagram size={17} />
+
+                      Instagram
+                    </a>
+                  ) : (
+                    <span
+                      title="Instagram belum ditambahkan"
+                      className="inline-flex items-center gap-2 text-xs text-zinc-500"
+                    >
+                      <FaInstagram
+                        size={17}
+                        className="mh-text opacity-50"
+                      />
+
+                      Instagram
+                    </span>
+                  )}
+                </div>
+              </div>
+            </motion.article>
+          </AnimatePresence>
+        </div>
+
+        {/* ========================================
+            NEXT BUTTON
+        ======================================== */}
+
+        <button
+          type="button"
+          onClick={() => move(1)}
+          aria-label="Profil berikutnya"
+          className="mh-arrow absolute right-0 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border shadow-lg md:right-[24%]"
+        >
+          <ChevronRight size={24} />
+        </button>
+      </div>
+
+      {/* ========================================
+          CAROUSEL INDICATORS
+      ======================================== */}
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-1 sm:gap-3">
+        {members.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => select(index)}
+            aria-label={`Tampilkan ${item.name}`}
+            aria-current={
+              active === index ? "true" : undefined
+            }
+            className="flex h-8 items-center justify-center px-1"
+          >
+            <span
+              className={`h-2 rounded-full transition-[width] duration-300 ${
+                active === index
+                  ? "mh-bg-solid mh-glow-strong w-8"
+                  : "w-2 bg-zinc-700 hover:bg-zinc-500"
+              }`}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </button>
+        ))}
+      </div>
+
+      {/* ========================================
+          CAROUSEL COUNTER
+      ======================================== */}
+
+      <div className="mt-1 flex items-center justify-center gap-3">
+        <p
+          aria-live={paused || focused ? "polite" : "off"}
+          className="font-mono text-xs tracking-widest text-zinc-400"
+        >
+          <span className="mh-text">
+            {String(active + 1).padStart(2, "0")}
+          </span>
+
+          {" / "}
+
+          {String(total).padStart(2, "0")}
+        </p>
+
+        {!reduceMotion && (
+          <button
+            type="button"
+            onClick={() =>
+              setPaused((value) => !value)
+            }
+            aria-label={
+              paused
+                ? "Jalankan autoplay"
+                : "Jeda autoplay"
+            }
+            className="mh-hover-text rounded-full p-2 text-zinc-400 transition-colors"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {paused ? (
+              <Play size={15} />
+            ) : (
+              <Pause size={15} />
+            )}
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+// ========================================
+// ANIMATED STATISTICAL HERO BACKGROUND
+// ========================================
+
+function HeroChartBackground() {
+  // Grafik dekoratif, bukan data statistik resmi.
+
+  const bars = [
+    140, 210, 170, 280,
+    240, 330, 285, 370,
+    310, 415, 370, 485,
+    440, 520, 475, 570,
+  ];
+
+  const points = [
+    [100, 460],
+    [220, 490],
+    [340, 365],
+    [460, 410],
+    [580, 300],
+    [700, 350],
+    [820, 230],
+    [940, 280],
+    [1060, 150],
+    [1180, 205],
+    [1300, 95],
+  ];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      {/* DYNAMIC HERO GLOW */}
+
+      <div className="mh-hero-glow absolute inset-0" />
+
+      {/* STATISTICAL CHART */}
+
+      <svg
+        viewBox="0 0 1440 650"
+        preserveAspectRatio="none"
+        focusable="false"
+        className="absolute bottom-0 left-0 h-[75%] w-full md:h-[85%]"
+      >
+        {/* DYNAMIC GRADIENT */}
+
+        <defs>
+          <linearGradient
+            id="mh-bar-gradient"
+            x1="0%"
+            y1="0%"
+            x2="0%"
+            y2="100%"
+          >
+            <stop
+              offset="0%"
+              stopColor="var(--mh-light)"
+            />
+
+            <stop
+              offset="100%"
+              stopColor="var(--mh-dark)"
+            />
+          </linearGradient>
+        </defs>
+
+        {/* BAR CHART */}
+
+        {bars.map((height, index) => (
+          <rect
+            key={index}
+            x={20 + index * 90}
+            y={650 - height}
+            width={55}
+            height={height}
+            rx={5}
+            fill={
+              index % 2
+                ? "var(--mh-primary)"
+                : "url(#mh-bar-gradient)"
+            }
+            className="magang-chart-bar"
+            style={{
+              animationDelay: `${index * 0.25}s`,
+            }}
+          />
+        ))}
+
+        {/* PRIMARY LINE */}
+
+        <path
+          className="magang-chart-line"
+          pathLength="1"
+          fill="none"
+          stroke="var(--mh-primary)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          d="M -30 530 L 100 460 L 220 490 L 340 365 L 460 410 L 580 300 L 700 350 L 820 230 L 940 280 L 1060 150 L 1180 205 L 1300 95 L 1470 35"
+        />
+
+        {/* SECONDARY LINE */}
+
+        <path
+          className="magang-chart-line magang-chart-secondary"
+          pathLength="1"
+          fill="none"
+          stroke="var(--mh-light)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          d="M -30 590 L 100 550 L 220 575 L 340 480 L 460 525 L 580 440 L 700 475 L 820 360 L 940 400 L 1060 285 L 1180 330 L 1300 210 L 1470 155"
+        />
+
+        {/* CHART POINTS */}
+
+        {points.map(([x, y], index) => (
+          <circle
+            key={index}
+            cx={x}
+            cy={y}
+            r={5}
+            fill="var(--mh-light)"
+            className="magang-chart-point"
+            style={{
+              animationDelay: `${(index + 1) * 0.2}s`,
+            }}
+          />
+        ))}
+      </svg>
+
+      {/* DARK OVERLAY */}
+
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(9,9,11,0.80)_0%,rgba(9,9,11,0.30)_55%,transparent_95%)]" />
+
+      {/* BOTTOM FADE */}
+
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090B] to-transparent" />
+    </div>
+  );
+}
+
+// ========================================
+// LEADERSHIP — PERIODE 3
+// ========================================
+
+const leadershipPeriods = [
+  {
+    period: 3,
+    chair: { memberId: 4, name: "Enjel", position: "Ketua" },
+    vice: { memberId: 1, name: "Surya", position: "Wakil Ketua" },
+    coordinators: [
+      { memberId: 8, name: "Ririn", position: "Koordinator Keuangan" },
+      { memberId: 2, name: "Yoga", position: "Koordinator Olahraga" },
+      { memberId: 6, name: "Gray", position: "Koordinator Administrasi" },
+      { memberId: 3, name: "Astri", position: "Koordinator Humas dan Komunikasi" },
+      { memberId: 5, name: "Utari", position: "Koordinator Pariwisata Rekreasi" },
+      { memberId: 7, name: "Okta", position: "Koordinator Sarana dan Prasarana" },
+    ],
+  },
+];
+
+type LeadershipPerson = (typeof leadershipPeriods)[number]["chair"];
+
+function LeadershipCard({ person }: {
+  person: LeadershipPerson;
+}) {
+  const member = members.find((item) => item.id === person.memberId);
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <article className="mh-border mh-border-hover relative mx-auto flex h-full w-full max-w-[176px] min-w-0 flex-col items-center rounded-2xl border bg-[#141316] p-3 text-center">
+      <div aria-hidden="true" className="mh-top-line absolute inset-x-4 top-0 h-px" />
+      <div className="mh-border mh-bg-subtle relative mx-auto aspect-[3/4] w-full max-w-[140px] overflow-hidden rounded-lg border">
+        {member && !imageError ? (
+          <Image src={member.image} alt={member.name} fill sizes="170px" onError={() => setImageError(true)} className="object-contain p-1" />
+        ) : (
+          <div className="mh-text flex h-full w-full flex-col items-center justify-center gap-2">
+            <UserRound size={32} strokeWidth={1.3} />
+            <span className="text-[10px] text-zinc-400">Foto belum tersedia</span>
+          </div>
+        )}
+      </div>
+      <h3 className="mt-3 text-lg font-bold text-white">{person.name}</h3>
+      <p className="mh-text-light mt-1 min-h-[54px] text-xs font-semibold leading-relaxed break-words">{person.position}</p>
+    </article>
+  );
+}
+
+function LeadershipSection() {
+  const [period, setPeriod] = useState(3);
+  const reduceMotion = useReducedMotion();
+  const current = leadershipPeriods.find((item) => item.period === period);
+
+  return (
+    <section id="leadership" aria-labelledby="leadership-title" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10">
+      <div aria-hidden="true" className="mh-bg-soft pointer-events-none absolute left-1/2 top-1/2 h-[450px] w-[450px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full blur-[150px]" />
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="relative mb-10 text-center">
+        <p className="mh-text mb-4 font-mono text-xs uppercase tracking-[0.25em]">Organizational Structure</p>
+        <h2 id="leadership-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Kepemimpinan<span className="mh-gradient-text">.</span></h2>
+        <p className="mt-4 text-sm leading-relaxed text-zinc-400 md:text-base">Struktur kepengurusan MagangHub BPS Kabupaten Karangasem.</p>
+        <div role="group" aria-label="Pilih periode kepemimpinan" className="mh-border mx-auto mt-7 inline-flex gap-1 rounded-xl border bg-[#141316] p-1.5">
+          {[1, 2, 3].map((item) => (
+            <button key={item} type="button" onClick={() => setPeriod(item)} aria-pressed={period === item} className={`rounded-lg border px-3 py-2 text-xs font-medium sm:px-5 sm:text-sm ${period === item ? "mh-border mh-bg-soft mh-text-light" : "mh-hover-text border-transparent text-zinc-400"}`}>
+              Periode {item}
+            </button>
+          ))}
+        </div>
+      </motion.div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={period} initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: reduceMotion ? 1 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.3 }} className="relative">
+          {current ? (
+            <div aria-label={`Bagan kepemimpinan periode ${period}`} className="mx-auto max-w-[1128px]">
+              <p className="mh-text mb-8 text-center font-mono text-xs uppercase tracking-[0.2em]">Periode {period}</p>
+              {/* Ketua */}
+              <div className="mx-auto w-full max-w-[176px] xl:w-[calc((100%_-_72px)/6)]"><LeadershipCard person={current.chair} /></div>
+              <div aria-hidden="true" className="mh-bg-solid mx-auto h-8 w-px opacity-60" />
+              {/* Wakil Ketua */}
+              <div className="mx-auto w-full max-w-[176px] xl:w-[calc((100%_-_72px)/6)]"><LeadershipCard person={current.vice} /></div>
+              <div aria-hidden="true" className="mh-bg-solid mx-auto h-8 w-px opacity-60" />
+              {/* Semua koordinator berada pada level yang sama.
+                  Mobile: satu batang vertikal dengan enam cabang.
+                  Desktop: satu garis horizontal dengan enam cabang. */}
+              <div className="relative">
+                <div aria-hidden="true" className="mh-bg-solid absolute left-[8.333333%] right-[8.333333%] top-0 hidden h-px opacity-60 xl:block" />
+                <div aria-hidden="true" className="mh-bg-solid absolute left-0 right-1/2 top-0 h-px opacity-60 xl:hidden" />
+                <div aria-hidden="true" className="mh-bg-solid absolute bottom-0 left-0 top-0 w-px opacity-60 xl:hidden" />
+                <ul className="grid list-none grid-cols-1 gap-4 pl-7 xl:grid-cols-6 xl:gap-0 xl:pl-0">
+                  {current.coordinators.map((person) => (
+                    <li key={person.memberId} className="relative flex min-w-0 flex-col xl:px-1.5 xl:pt-8">
+                      <div aria-hidden="true" className="mh-bg-solid absolute left-[-28px] top-1/2 h-px w-7 opacity-60 xl:left-1/2 xl:top-0 xl:h-8 xl:w-px" />
+                      <LeadershipCard person={person} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : (
+            <div className="mh-border mx-auto max-w-xl rounded-2xl border bg-[#141316] px-6 py-14 text-center">
+              <UsersRound size={36} className="mh-text mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-white">Periode {period}</h3>
+              <p className="mt-2 text-sm text-zinc-400">Data kepemimpinan periode ini belum tersedia.</p>
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </section>
+  );
+}
+
+// ========================================
+// KEGIATAN MAGANGHUB
+// ========================================
+
+function ActivitiesSection() {
+  const reduceMotion = useReducedMotion();
+  const [category, setCategory] = useState("Semua");
+  const categories = ["Semua", ...Array.from(new Set(activities.map((item) => item.category)))];
+  const visible = category === "Semua" ? activities : activities.filter((item) => item.category === category);
+
+  return (
+    <section id="activities" aria-labelledby="activities-title" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
+        <h2 id="activities-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Kegiatan <span className="mh-gradient-text">MagangHub.</span></h2>
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 md:text-base">Dokumentasi kegiatan, pengalaman belajar, dan kebersamaan selama program magang di BPS Kabupaten Karangasem.</p>
+      </motion.div>
+
+      <div role="group" aria-label="Filter kategori kegiatan" className="mb-8 flex flex-wrap justify-center gap-2">
+        {categories.map((item) => (
+          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`rounded-xl border px-4 py-2 text-xs font-medium sm:text-sm ${category === item ? "mh-border-strong mh-bg-soft mh-text-light" : "mh-border-soft mh-hover-text bg-[#141316] text-zinc-400"}`}>
+            {item}
+          </button>
+        ))}
+      </div>
+      <motion.div layout={!reduceMotion} className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <AnimatePresence initial={false}>
+          {visible.map((activity, index) => (
+            <motion.article key={activity.id} layout={!reduceMotion} initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: reduceMotion ? 1 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.3 }} className={`mh-border mh-border-hover group relative overflow-hidden rounded-2xl border bg-[#141316] ${index === 0 && visible.length > 1 ? "md:col-span-2 md:grid md:grid-cols-[1.3fr_1fr]" : ""}`}>
+              <div className="relative aspect-video overflow-hidden bg-[#09090B]">
+                <div className="relative h-full w-full transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none">
+                  <ProfileImage src={activity.image} alt={activity.title} type="activity" />
+                </div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                <span className="mh-border mh-text-light absolute left-4 top-4 rounded-lg border bg-[#09090B]/90 px-3 py-1.5 text-xs backdrop-blur-md">{activity.category}</span>
+              </div>
+              <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
+                <div className="mh-text mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider"><Camera size={16} /> Dokumentasi Kegiatan</div>
+                <h3 className="text-xl font-bold leading-snug text-white sm:text-2xl">{activity.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-zinc-400">{activity.description}</p>
+              </div>
+            </motion.article>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </section>
+  );
+}
+
+// ========================================
+// MAIN PAGE
+// ========================================
+
+// ========================================
+// KALENDER MAGANG — PERIODE 1–6
+// ========================================
+
+// Asumsi jadwal: tanggal 21 sampai tanggal 20 bulan berikutnya.
+// Periode 3 mengikuti contoh; sesuaikan periode lain jika jadwal resmi berbeda.
+const calendarPeriods = Array.from({ length: 6 }, (_, index) => ({
+  period: index + 1,
+  start: new Date(Date.UTC(2026, 8 + index, 21)),
+  end: new Date(Date.UTC(2026, 9 + index, 20)),
+}));
+
+const calendarDateFormat = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+
+function CalendarSection() {
+  const [periodIndex, setPeriodIndex] = useState(2);
+  const [today, setToday] = useState("");
+  const reduceMotion = useReducedMotion();
+  const current = calendarPeriods[periodIndex];
+  const dayNames = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+
+  useEffect(() => {
+    const updateToday = () => {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Makassar", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(new Date());
+      const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+      setToday(`${get("year")}-${get("month")}-${get("day")}`);
+    };
+    updateToday();
+    const timer = window.setInterval(updateToday, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const days: (Date | null)[] = Array.from(
+    { length: (current.start.getUTCDay() + 6) % 7 }, () => null
+  );
+  for (const date = new Date(current.start); date <= current.end; date.setUTCDate(date.getUTCDate() + 1)) {
+    days.push(new Date(date));
+  }
+  while (days.length % 7 !== 0) days.push(null);
+
+  return (
+    <section id="calendar" aria-labelledby="calendar-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6 lg:px-10">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
+        <h2 id="calendar-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Kalender <span className="mh-gradient-text">Magang.</span></h2>
+        <p className="mt-4 text-sm text-zinc-400 md:text-base">Jadwal periode MagangHub BPS Kabupaten Karangasem.</p>
+      </motion.div>
+      <div className="mh-border mh-glow overflow-hidden rounded-2xl border bg-[#141316] p-3 sm:p-6">
+        <div className="mh-border mb-4 flex items-center justify-between gap-2 rounded-xl border bg-[#09090B] p-2 sm:p-4">
+          <button type="button" aria-label="Periode sebelumnya" disabled={periodIndex === 0} onClick={() => setPeriodIndex((i) => Math.max(0, i - 1))} className="mh-arrow flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border disabled:cursor-not-allowed disabled:opacity-25"><ChevronLeft size={21} /></button>
+          <div className="min-w-0 text-center" aria-live="polite">
+            <h3 className="text-lg font-bold text-white sm:text-xl">Periode {current.period}</h3>
+            <p className="mh-text-light mt-1 text-[11px] font-medium sm:text-sm">{calendarDateFormat.format(current.start)} – {calendarDateFormat.format(current.end)}</p>
+          </div>
+          <button type="button" aria-label="Periode berikutnya" disabled={periodIndex === calendarPeriods.length - 1} onClick={() => setPeriodIndex((i) => Math.min(calendarPeriods.length - 1, i + 1))} className="mh-arrow flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border disabled:cursor-not-allowed disabled:opacity-25"><ChevronRight size={21} /></button>
+        </div>
+        <div role="group" aria-label="Pilih periode kalender" className="mb-5 grid grid-cols-6 gap-1 sm:gap-2">
+          {calendarPeriods.map((item, index) => (
+            <button key={item.period} type="button" aria-label={`Periode ${item.period}`} aria-pressed={periodIndex === index} onClick={() => setPeriodIndex(index)} className={`min-w-0 rounded-lg border py-2 text-xs font-semibold sm:text-sm ${periodIndex === index ? "mh-border-strong mh-bg-soft mh-text-light" : "mh-border-soft mh-hover-text text-zinc-400"}`}><span className="hidden sm:inline">Periode </span>{item.period}</button>
+          ))}
+        </div>
+        <div className="mh-border overflow-hidden rounded-xl border">
+          <table className="w-full table-fixed border-collapse text-center" aria-label={`Kalender periode ${current.period}`}>
+            <thead className="bg-[#1C1C20]"><tr>{dayNames.map((day, index) => <th key={day} scope="col" className={`py-3 text-xs font-semibold sm:text-sm ${index >= 5 ? "text-zinc-500" : "text-zinc-300"}`}>{day}</th>)}</tr></thead>
+            <tbody>
+              {Array.from({ length: days.length / 7 }, (_, week) => (
+                <tr key={week}>
+                  {days.slice(week * 7, week * 7 + 7).map((date, index) => {
+                    const weekend = index >= 5;
+                    const isToday = date?.toISOString().slice(0, 10) === today;
+                    return (
+                      <td key={index} className={`h-12 border-t border-r border-white/10 last:border-r-0 sm:h-16 ${!date ? "bg-[#101012]" : weekend ? "bg-white/[0.045]" : "bg-[#141316]"}`}>
+                        {date && <time dateTime={date.toISOString().slice(0, 10)} aria-current={isToday ? "date" : undefined} className={`mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-sm sm:h-10 sm:w-10 sm:text-base ${isToday ? "mh-border-strong mh-bg-soft mh-text-light border font-bold" : weekend ? "text-zinc-500" : "text-white"}`} title={calendarDateFormat.format(date)}>{date.getUTCDate()}</time>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-400">
+          <span className="flex items-center gap-2"><span className="mh-border-strong mh-bg-soft h-3 w-3 rounded border" /> Hari ini</span>
+          <span className="flex items-center gap-2"><span className="h-3 w-3 rounded border border-white/10 bg-white/10" /> Sabtu & Minggu</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ========================================
+// AKSES INTERNAL — autentikasi wajib di server
+// ========================================
+// Halaman login harus dibuat pada app/login/page.tsx.
+// Validasi sesi dan izin akses wajib dilakukan di server.
+// Jangan menaruh URL dokumentasi privat di client.
+const LOGIN_ROUTE = "/login";
+const internalAccess = [
+  { id: "documentation", title: "Dokumentasi", description: "Akses arsip foto, video, dan dokumen internal MagangHub.", icon: FolderOpen },
+  { id: "dashboard", title: "Dashboard", description: "Akses halaman pengelolaan dan informasi internal MagangHub.", icon: LayoutDashboard },
+];
+
+function InternalAccessSection() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <section id="access" aria-labelledby="access-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
+        <h2 id="access-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Akses <span className="mh-gradient-text">Internal.</span></h2>
+        <p className="mt-4 text-sm text-zinc-400">Khusus anggota MagangHub. Silakan login untuk mengakses layanan internal.</p>
+      </motion.div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {internalAccess.map(({ id, title, description, icon: Icon }) => (
+          <article key={id} className="mh-border mh-glow relative flex flex-col rounded-2xl border bg-[#141316] p-6">
+            <div className="mh-top-line absolute inset-x-5 top-0 h-px" aria-hidden="true" />
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <div className="mh-bg-soft mh-text mh-border flex h-14 w-14 items-center justify-center rounded-xl border"><Icon size={26} /></div>
+              <span className="mh-border flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs text-zinc-400"><LockKeyhole size={13} /> Terkunci</span>
+            </div>
+            <h3 className="text-xl font-bold text-white">{title}</h3>
+            <p className="mb-6 mt-2 flex-1 text-sm leading-7 text-zinc-400">{description}</p>
+            <Link href={LOGIN_ROUTE} className="mh-social flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold">
+              <LockKeyhole size={16} /> Login untuk akses
+            </Link>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ========================================
+// STATISTIK KETERLAMBATAN
+// ========================================
+// Data kosong berarti belum tersedia, bukan nol keterlambatan.
+// Isi hanya dari catatan kehadiran yang sah, dan tampilkan secara publik
+// hanya jika memang diizinkan. Gunakan satu entri per anggota per periode.
+type LateRecord = { memberId: number; period: number; count: number };
+const lateRecords: LateRecord[] = [];
+
+function StatisticsSection() {
+  const [period, setPeriod] = useState(3);
+  const reduceMotion = useReducedMotion();
+  const ranking = lateRecords.filter((item) => item.period === period && Number.isInteger(item.count) && item.count >= 0 && members.some((member) => member.id === item.memberId)).sort((a, b) => b.count - a.count);
+  const maxCount = ranking[0]?.count ?? 0;
+  return (
+    <section id="statistics" aria-labelledby="statistics-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
+        <h2 id="statistics-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Statistik <span className="mh-gradient-text">Keterlambatan.</span></h2>
+        <p className="mt-4 text-sm text-zinc-400">Peringkat berdasarkan jumlah keterlambatan anggota per periode.</p>
+      </motion.div>
+      <div className="mh-border mh-glow rounded-2xl border bg-[#141316] p-4 sm:p-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3"><ChartNoAxesColumn className="mh-text" size={25} /><h3 className="font-bold text-white">Keterlambatan terbanyak</h3></div>
+          <select aria-label="Periode statistik" value={period} onChange={(event) => setPeriod(Number(event.target.value))} className="mh-border rounded-lg border bg-[#09090B] px-3 py-2 text-sm text-white">{calendarPeriods.map((item) => <option key={item.period} value={item.period}>Periode {item.period}</option>)}</select>
+        </div>
+        {ranking.length === 0 ? (
+          <div className="mh-border-soft rounded-xl border border-dashed px-4 py-12 text-center" role="status"><ChartNoAxesColumn size={36} className="mh-text mx-auto mb-3 opacity-60" /><p className="font-semibold text-white">Data keterlambatan belum tersedia</p><p className="mt-2 text-xs text-zinc-400">Belum ada catatan untuk Periode {period}.</p></div>
+        ) : (
+          <ol className="space-y-4" aria-label="Peringkat keterlambatan">
+            {ranking.map((record) => {
+              const member = members.find((item) => item.id === record.memberId);
+              return <li key={record.memberId} className="mh-border-soft rounded-xl border bg-[#09090B] p-4"><div className="mb-3 flex items-center gap-3"><span className="mh-text font-mono text-sm">{String(ranking.findIndex((item) => item.count === record.count) + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1 text-sm font-semibold text-white">{member?.name}</span><span className="mh-text-light shrink-0 text-sm font-bold">{record.count} kali</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><motion.div initial={false} animate={{ width: `${maxCount ? record.count / maxCount * 100 : 0}%` }} transition={{ duration: reduceMotion ? 0 : 0.5 }} className="mh-bg-solid h-full rounded-full" /></div></li>;
+            })}
+          </ol>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function HomePage() {
+  const [activeSection, setActiveSection] =
+    useState("home");
+  const [scrolled, setScrolled] = useState(false);
+
+  const [themeIndex, setThemeIndex] =
+    useState(0);
+
+  const reduceMotion = useReducedMotion();
+
+  const currentTheme = THEMES[themeIndex];
+
+  // ========================================
+  // AUTOMATIC THEME CHANGE
+  // ========================================
+
+  useEffect(() => {
+    if (reduceMotion) return;
+
+    const timer = window.setInterval(() => {
+      setThemeIndex((previous) =>
+        (previous + 1) % THEMES.length
+      );
+    }, THEME_INTERVAL);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [reduceMotion]);
+
+  // ========================================
+  // GLOBAL THEME VARIABLES
+  // ========================================
+
+  const themeStyles = {
+    "--mh-primary": currentTheme.primary,
+    "--mh-light": currentTheme.light,
+    "--mh-dark": currentTheme.dark,
+  } as CSSProperties;
+
+  // ========================================
+  // SCROLL SECTION DETECTION
+  // ========================================
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const position =
+        window.scrollY +
+        Math.max(96, window.innerHeight * 0.35);
+
+      let currentSection = "home";
+
+      navigation.forEach((item) => {
+        const section =
+          document.getElementById(item.id);
+
+        if (!section) return;
+
+        const sectionTop =
+          section.getBoundingClientRect().top +
+          window.scrollY;
+
+        if (position >= sectionTop) {
+          currentSection = item.id;
+        }
+      });
+
+      const isBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 20;
+
+      if (isBottom) {
+        currentSection = "others";
+      }
+
+      setActiveSection(currentSection);
+    };
+
+    handleScroll();
+
+    window.addEventListener(
+      "scroll",
+      handleScroll,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "resize",
+      handleScroll
+    );
+
+    return () => {
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+
+      window.removeEventListener(
+        "resize",
+        handleScroll
+      );
+    };
+  }, []);
+
+  // ========================================
+  // SCROLL TO SECTION
+  // ========================================
+
+  const scrollToSection = (id: string) => {
+    setActiveSection(id);
+
+    if (id === "home") {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      return;
+    }
+
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
+  return (
+    <main
+      style={themeStyles}
+      className="magang-theme relative min-h-screen overflow-x-hidden bg-[#09090B] pb-28 text-white"
+    >
+      <DynamicThemeStyles />
+
+      {/* ========================================
+          GLOBAL BACKGROUND
+      ======================================== */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      >
+        {/* DYNAMIC GRID PATTERN */}
+
+        <div className="mh-grid-pattern absolute inset-0 opacity-[0.035]" />
+
+        {/* LEFT AMBIENT LIGHT */}
+
+        <div className="mh-bg-subtle absolute -left-40 top-0 h-[450px] w-[450px] rounded-full blur-[120px]" />
+
+        {/* RIGHT AMBIENT LIGHT */}
+
+        <div className="mh-bg-dark absolute -right-40 top-[40%] h-[450px] w-[450px] rounded-full blur-[120px]" />
+
+        {/* BOTTOM AMBIENT LIGHT */}
+
+        <div className="mh-bg-subtle absolute bottom-0 left-1/3 h-[400px] w-[400px] rounded-full blur-[150px]" />
+      </div>
+
+      {/* ========================================
+          HEADER
+      ======================================== */}
+
+      <header className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${scrolled ? "mh-border bg-[#09090B]/90 backdrop-blur-xl" : "border-transparent bg-transparent"}`}>
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
+        <button
+          type="button"
+          onClick={() => scrollToSection("home")}
+          className="flex min-w-0 items-center gap-3 text-left"
+        >
+          <Image
+            src="/logo.png"
+            alt="Logo MagangHub"
+            width={56}
+            height={56}
+            className="h-11 w-11 shrink-0 object-contain sm:h-14 sm:w-14"
+            priority
+          />
+
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
+              MagangHub
+            </h1>
+
+            <p className="text-[10px] leading-tight tracking-wide text-zinc-400 sm:text-xs">
+              Badan Pusat Statistik Kabupaten Karangasem
+            </p>
+          </div>
+        </button>
+
+        <Link
+          href={LOGIN_ROUTE}
+          className="mh-social inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold sm:px-5"
+        >
+          <LogIn size={18} aria-hidden="true" />
+          Login
+        </Link>
+        </div>
+      </header>
+
+      {/* ========================================
+          HERO SECTION
+      ======================================== */}
+
+      <section
+        id="home"
+        className="relative isolate z-10 flex min-h-[100svh] w-full items-center justify-center overflow-hidden px-6 pb-32 pt-36 lg:px-10"
+      >
+        <HeroChartBackground />
+
+        <motion.div
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 30 }
+          }
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.8,
+            ease: "easeOut",
+          }}
+          className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center text-center"
+        >
+          {/* BATCH BADGE */}
+  
+          <div className="mh-border mh-bg-subtle mb-6 inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 sm:px-4">
+            <span className="relative flex h-2 w-2">
+              <span className="mh-bg-solid absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:animate-none" />
+  
+              <span className="mh-bg-solid relative inline-flex h-2 w-2 rounded-full" />
+            </span>
+  
+            <span className="mh-text-light font-mono text-[10px] sm:text-xs">
+              BATCH 2
+            </span>
+          </div>
+
+          {/* HERO TITLE */}
+
+          <h2 className="text-[clamp(3rem,8vw,7rem)] font-extrabold leading-[1.1] tracking-[-0.05em] text-white">
+            MagangHub
+          </h2>
+
+          {/* DYNAMIC SUBTITLE */}
+
+          <h3 className="mh-gradient-text mt-3 text-[clamp(1.6rem,4.5vw,3.8rem)] font-bold leading-tight tracking-tight">
+            BPS Kabupaten Karangasem
+          </h3>
+
+          {/* HERO DESCRIPTION */}
+
+          <p className="mx-auto mt-8 max-w-3xl text-sm leading-8 text-zinc-400 sm:text-base md:text-lg md:leading-9">
+            Perjalanan kami sebagai generasi muda
+            dalam belajar, berkolaborasi, dan
+            berkontribusi melalui program MagangHub.
+            Membangun pengalaman, mengembangkan
+            potensi, dan menciptakan karya yang
+            bermakna.
+          </p>
+        </motion.div>
+      </section>
+
+      {/* ========================================
+          TEAM SECTION
+      ======================================== */}
+
+      <section
+        id="team"
+        className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10"
+      >
+        {/* DYNAMIC BACKGROUND GLOW */}
+
+        <div
+          aria-hidden="true"
+          className="mh-bg-soft pointer-events-none absolute left-1/2 top-1/2 h-[350px] w-[350px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full blur-[140px]"
+        />
+
+        {/* SECTION TITLE */}
+
+        <motion.div
+          variants={fadeUp}
+          initial={reduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={{ once: true }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6,
+          }}
+          className="relative mb-8 text-center"
+        >
+          <h2 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
+            Our Amazing{" "}
+
+            <span className="mh-gradient-text">
+              Team.
+            </span>
+          </h2>
+
+          <p className="mt-4 text-sm text-zinc-400 md:text-base">
+            Profil anggota MagangHub BPS Kabupaten
+            Karangasem.
+          </p>
+        </motion.div>
+
+        <div className="relative">
+          <TeamCarousel />
+        </div>
+      </section>
+
+      <LeadershipSection />
+
+      <ActivitiesSection />
+
+      {/* LAINNYA — satu tujuan navigasi untuk tiga section */}
+      <div id="others" className="scroll-mt-24" role="region" aria-label="Lainnya">
+        <CalendarSection />
+
+        <StatisticsSection />
+
+        <InternalAccessSection />
+      </div>
+
+      {/* ========================================
+          FOOTER
+      ======================================== */}
+
+      <footer className="relative z-10 mx-auto max-w-7xl px-6 pb-10 pt-6 lg:px-10">
+        <div className="mh-border-soft flex flex-col items-center justify-between gap-5 border-t pt-8 text-center md:flex-row md:text-left">
+          {/* FOOTER BRAND */}
+
+          <div>
+            <p className="text-lg font-bold text-white">
+              Magang
+              <span className="mh-text">
+                Hub
+              </span>
+            </p>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              BPS Kabupaten Karangasem
+            </p>
+          </div>
+
+          {/* COPYRIGHT */}
+
+          <p className="text-xs leading-6 text-zinc-500">
+            © 2026 MagangHub Team.
+
+            <br />
+
+            Designed by Surya Pratama.
+          </p>
+
+          {/* BATCH */}
+
+          <div className="mh-text flex items-center gap-2 font-mono text-[10px] tracking-wider">
+            <span className="mh-bg-solid h-1.5 w-1.5 rounded-full" />
+
+            BATCH 2
+          </div>
+        </div>
+      </footer>
+
+      {/* ========================================
+          FLOATING BOTTOM NAVIGATION
+      ======================================== */}
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(16px,env(safe-area-inset-bottom))] sm:bottom-3 sm:px-6">
+        <motion.nav
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 50 }
+          }
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.7,
+            delay: reduceMotion ? 0 : 0.3,
+          }}
+          aria-label="Navigasi utama"
+          className="mh-border pointer-events-auto relative flex w-full max-w-[480px] items-center justify-between gap-1 rounded-[22px] border bg-[#141316]/90 p-2 shadow-[0_10px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+        >
+          {/* DYNAMIC TOP BORDER */}
+
+          <div className="mh-top-line pointer-events-none absolute inset-x-10 top-0 h-px opacity-50" />
+
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            const isActive =
+              activeSection === item.id;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  scrollToSection(item.id)
+                }
+                aria-current={
+                  isActive
+                    ? "location"
+                    : undefined
+                }
+                className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-3 transition-colors duration-300 sm:px-2 ${
+                  isActive
+                    ? "mh-text"
+                    : "mh-hover-text text-zinc-500"
+                }`}
+              >
+                {/* ACTIVE BACKGROUND */}
+
+                {isActive && (
+                  <motion.div
+                    layoutId="active-navigation"
+                    className="mh-border mh-bg-soft absolute inset-0 rounded-2xl border"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }
+                    }
+                  />
+                )}
+
+                {/* NAVIGATION ICON */}
+
+                <Icon
+                  size={21}
+                  strokeWidth={
+                    isActive ? 2 : 1.7
+                  }
+                  className="relative z-10"
+                />
+
+                {/* NAVIGATION LABEL */}
+
+                <span className="relative z-10 text-[10px] font-medium sm:text-xs">
+                  {item.label}
+                </span>
+
+                {/* ACTIVE INDICATOR */}
+
+                {isActive && (
+                  <motion.span
+                    layoutId="navigation-dot"
+                    className="mh-bg-solid mh-glow-strong absolute -top-2 h-[3px] w-6 rounded-full"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }
+                    }
+                  />
+                )}
+              </button>
+            );
+          })}
+        </motion.nav>
+      </div>
+    </main>
   );
 }
