@@ -3,6 +3,7 @@
 import {
   useEffect,
   useState,
+  useRef,
   type CSSProperties,
 } from "react";
 
@@ -29,10 +30,18 @@ import {
   BookOpen,
   Network,
   Ellipsis,
-  LockKeyhole,
   LogIn,
   FolderOpen,
-  LayoutDashboard,
+  ExternalLink,
+  FileText,
+  FileDown,
+  Download,
+  RotateCcw,
+  CheckCircle2,
+  Stethoscope,
+  CalendarDays,
+  Upload,
+  Trash2,
 } from "lucide-react";
 
 import { FaInstagram } from "react-icons/fa";
@@ -162,7 +171,6 @@ const activities = [
   {
     id: 1,
     title: "Pengenalan Lingkungan Kerja",
-    category: "Orientasi",
     description:
       "Mengenal lingkungan kerja dan kegiatan di BPS Kabupaten Karangasem.",
     image: "/activity-1.jpg",
@@ -170,7 +178,6 @@ const activities = [
   {
     id: 2,
     title: "Pengolahan Data Statistik",
-    category: "Statistik",
     description:
       "Belajar dan berkontribusi dalam kegiatan pengolahan data statistik.",
     image: "/activity-2.jpg",
@@ -178,7 +185,6 @@ const activities = [
   {
     id: 3,
     title: "Kolaborasi dan Pengembangan",
-    category: "Kolaborasi",
     description:
       "Mengembangkan keterampilan melalui kolaborasi dan proyek bersama.",
     image: "/activity-3.jpg",
@@ -1390,9 +1396,6 @@ function LeadershipSection() {
 
 function ActivitiesSection() {
   const reduceMotion = useReducedMotion();
-  const [category, setCategory] = useState("Semua");
-  const categories = ["Semua", ...Array.from(new Set(activities.map((item) => item.category)))];
-  const visible = category === "Semua" ? activities : activities.filter((item) => item.category === category);
 
   return (
     <section id="activities" aria-labelledby="activities-title" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10">
@@ -1401,26 +1404,17 @@ function ActivitiesSection() {
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400 md:text-base">Dokumentasi kegiatan, pengalaman belajar, dan kebersamaan selama program magang di BPS Kabupaten Karangasem.</p>
       </motion.div>
 
-      <div role="group" aria-label="Filter kategori kegiatan" className="mb-8 flex flex-wrap justify-center gap-2">
-        {categories.map((item) => (
-          <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`rounded-xl border px-4 py-2 text-xs font-medium sm:text-sm ${category === item ? "mh-border-strong mh-bg-soft mh-text-light" : "mh-border-soft mh-hover-text bg-[#141316] text-zinc-400"}`}>
-            {item}
-          </button>
-        ))}
-      </div>
       <motion.div layout={!reduceMotion} className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <AnimatePresence initial={false}>
-          {visible.map((activity, index) => (
-            <motion.article key={activity.id} layout={!reduceMotion} initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: reduceMotion ? 1 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.3 }} className={`mh-border mh-border-hover group relative overflow-hidden rounded-2xl border bg-[#141316] ${index === 0 && visible.length > 1 ? "md:col-span-2 md:grid md:grid-cols-[1.3fr_1fr]" : ""}`}>
+          {activities.map((activity, index) => (
+            <motion.article key={activity.id} layout={!reduceMotion} initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: reduceMotion ? 1 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.3 }} className={`mh-border mh-border-hover group relative overflow-hidden rounded-2xl border bg-[#141316] ${index === 0 && activities.length > 1 ? "md:col-span-2 md:grid md:grid-cols-[1.3fr_1fr]" : ""}`}>
               <div className="relative aspect-video overflow-hidden bg-[#09090B]">
                 <div className="relative h-full w-full transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none">
                   <ProfileImage src={activity.image} alt={activity.title} type="activity" />
                 </div>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                <span className="mh-border mh-text-light absolute left-4 top-4 rounded-lg border bg-[#09090B]/90 px-3 py-1.5 text-xs backdrop-blur-md">{activity.category}</span>
               </div>
               <div className="flex min-w-0 flex-col justify-center p-5 sm:p-7">
-                <div className="mh-text mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider"><Camera size={16} /> Dokumentasi Kegiatan</div>
                 <h3 className="text-xl font-bold leading-snug text-white sm:text-2xl">{activity.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-zinc-400">{activity.description}</p>
               </div>
@@ -1530,44 +1524,737 @@ function CalendarSection() {
 }
 
 // ========================================
-// AKSES INTERNAL — autentikasi wajib di server
+// DOKUMENTASI MAGANGHUB — AKSES GOOGLE DRIVE
 // ========================================
-// Halaman login harus dibuat pada app/login/page.tsx.
-// Validasi sesi dan izin akses wajib dilakukan di server.
-// Jangan menaruh URL dokumentasi privat di client.
-const LOGIN_ROUTE = "/login";
-const internalAccess = [
-  { id: "documentation", title: "Dokumentasi", description: "Akses arsip foto, video, dan dokumen internal MagangHub.", icon: FolderOpen },
-  { id: "dashboard", title: "Dashboard", description: "Akses halaman pengelolaan dan informasi internal MagangHub.", icon: LayoutDashboard },
-];
 
-function InternalAccessSection() {
+// Masukkan link folder Google Drive di sini. Akses mengikuti izin berbagi Drive.
+const DOCUMENTATION_DRIVE_URL: string = "";
+const LOGIN_ROUTE = "/login";
+
+function DocumentationSection() {
   const reduceMotion = useReducedMotion();
+  const driveUrl = DOCUMENTATION_DRIVE_URL.trim();
+
   return (
-    <section id="access" aria-labelledby="access-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6">
+    <section id="documentation" aria-labelledby="documentation-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6">
       <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
-        <h2 id="access-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Akses <span className="mh-gradient-text">Internal.</span></h2>
-        <p className="mt-4 text-sm text-zinc-400">Khusus anggota MagangHub. Silakan login untuk mengakses layanan internal.</p>
+        <h2 id="documentation-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Dokumentasi <span className="mh-gradient-text">MagangHub.</span></h2>
+        <p className="mt-4 text-sm text-zinc-400 md:text-base">Akses kumpulan foto, video, dan dokumen kegiatan MagangHub BPS Kabupaten Karangasem.</p>
       </motion.div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {internalAccess.map(({ id, title, description, icon: Icon }) => (
-          <article key={id} className="mh-border mh-glow relative flex flex-col rounded-2xl border bg-[#141316] p-6">
-            <div className="mh-top-line absolute inset-x-5 top-0 h-px" aria-hidden="true" />
-            <div className="mb-5 flex items-center justify-between gap-2">
-              <div className="mh-bg-soft mh-text mh-border flex h-14 w-14 items-center justify-center rounded-xl border"><Icon size={26} /></div>
-              <span className="mh-border flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs text-zinc-400"><LockKeyhole size={13} /> Terkunci</span>
-            </div>
-            <h3 className="text-xl font-bold text-white">{title}</h3>
-            <p className="mb-6 mt-2 flex-1 text-sm leading-7 text-zinc-400">{description}</p>
-            <Link href={LOGIN_ROUTE} className="mh-social flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold">
-              <LockKeyhole size={16} /> Login untuk akses
-            </Link>
-          </article>
+
+      <article className="mh-border mh-glow relative flex flex-col items-center gap-5 overflow-hidden rounded-2xl border bg-[#141316] p-6 text-center sm:flex-row sm:gap-6 sm:p-8 sm:text-left">
+        <div className="mh-top-line absolute inset-x-5 top-0 h-px" aria-hidden="true" />
+        <div className="mh-bg-soft mh-text mh-border flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border">
+          <FolderOpen size={32} aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-xl font-bold text-white">Folder Dokumentasi</h3>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-400">Lihat arsip kegiatan melalui Google Drive.</p>
+          {!driveUrl && <p className="mt-1 text-xs text-zinc-500">Tautan Google Drive belum tersedia.</p>}
+        </div>
+        {driveUrl ? (
+          <a href={driveUrl} target="_blank" rel="noopener noreferrer" className="mh-social flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold sm:w-auto">
+            Buka Google Drive <ExternalLink size={16} aria-hidden="true" />
+          </a>
+        ) : (
+          <button type="button" disabled className="mh-border flex w-full shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold text-zinc-500 sm:w-auto">
+            Buka Google Drive <ExternalLink size={16} aria-hidden="true" />
+          </button>
+        )}
+      </article>
+    </section>
+  );
+}
+
+
+// ========================================
+// TEMPLATE SURAT IZIN — DOCX DAN PDF
+// Install: npm install docx pdf-lib
+// ========================================
+
+const LEAVE_TITLE = "SURAT PERMOHONAN IZIN";
+const LEAVE_PROGRAM = "MagangHub Kementerian Ketenagakerjaan Batch II";
+const LEAVE_RECIPIENT = [
+  "Yth. Mentor Program MagangHub",
+  "Badan Pusat Statistik Kabupaten Karangasem",
+  "di tempat",
+];
+const LEAVE_CLOSING = "Demikian surat permohonan izin ini saya sampaikan. Besar harapan saya agar permohonan ini dapat dipertimbangkan dan diberikan persetujuan. Atas perhatian dan kebijaksanaan Bapak/Ibu, saya mengucapkan terima kasih.";
+
+const leaveTypes = [
+  { id: "sakit", label: "Izin Sakit", description: "Kondisi kesehatan", icon: Stethoscope },
+  { id: "kegiatan", label: "Izin Kegiatan", description: "Mengikuti suatu kegiatan", icon: CalendarDays },
+  { id: "khusus", label: "Izin Khusus", description: "Keperluan pribadi lainnya", icon: FileText },
+] as const;
+
+type LeaveType = (typeof leaveTypes)[number]["id"];
+type LeaveForm = {
+  type: LeaveType;
+  memberId: string;
+  name: string;
+  position: string;
+  city: string;
+  letterDate: string;
+  startDate: string;
+  endDate: string;
+  activity: string;
+  organizer: string;
+  location: string;
+  reason: string;
+};
+// Foto tanda tangan diproses di perangkat pengguna, tanpa upload ke server.
+type LeaveSignature = {
+  name: string;
+  dataUrl: string;
+  bytes: Uint8Array;
+  width: number;
+  height: number;
+};
+
+const LEAVE_SIGNATURE_MAX_BYTES = 5 * 1024 * 1024;
+const LEAVE_SIGNATURE_WIDTH_PT = 132;
+const LEAVE_SIGNATURE_HEIGHT_PT = 48;
+const LEAVE_SIGNATURE_SPACE_PT = 58;
+
+function fitLeaveSignature(signature: Pick<LeaveSignature, "width" | "height">) {
+  const scale = Math.min(
+    LEAVE_SIGNATURE_WIDTH_PT / signature.width,
+    LEAVE_SIGNATURE_HEIGHT_PT / signature.height,
+  );
+  return { width: signature.width * scale, height: signature.height * scale };
+}
+
+async function readLeaveSignature(file: File): Promise<LeaveSignature> {
+  if (!file.size || file.size > LEAVE_SIGNATURE_MAX_BYTES) {
+    throw new Error("Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.");
+  }
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const png = [137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => header[i] === byte);
+  const jpeg = header[0] === 255 && header[1] === 216 && header[2] === 255;
+  if (!png && !jpeg) throw new Error("Pilih gambar tanda tangan dalam format PNG atau JPG/JPEG.");
+
+  const url = URL.createObjectURL(new Blob([file], { type: png ? "image/png" : "image/jpeg" }));
+  try {
+    const image = document.createElement("img");
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Gambar tidak dapat dibaca. Pilih PNG atau JPG yang valid."));
+      image.src = url;
+    });
+    if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 25000000) {
+      throw new Error("Resolusi gambar terlalu besar atau tidak valid. Gunakan gambar yang lebih kecil.");
+    }
+    // Simpan sebagai PNG untuk kedua jenis ekspor dan pertahankan aspek serta transparansi.
+    const scale = Math.min(1, 1200 / image.naturalWidth, 600 / image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Browser tidak dapat memproses gambar tanda tangan.");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Gambar gagal diproses.")), "image/png");
+    });
+    return {
+      name: file.name,
+      dataUrl: canvas.toDataURL("image/png"),
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+      width: canvas.width,
+      height: canvas.height,
+    };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+
+type LeaveLetter = {
+  title: string;
+  name: string;
+  position: string;
+  program: string;
+  paragraphs: string[];
+  signatureDate: string;
+  signature: LeaveSignature | null;
+};
+
+function leaveToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Makassar",
+  }).formatToParts(new Date());
+  const get = (key: string) => parts.find((part) => part.type === key)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+function emptyLeaveForm(today = ""): LeaveForm {
+  return {
+    type: "sakit", memberId: "", name: "", position: "", city: "Amlapura",
+    letterDate: today, startDate: "", endDate: "",
+    activity: "", organizer: "", location: "", reason: "",
+  };
+}
+
+function formatLeaveDate(date: string) {
+  if (!date) return "[tanggal]";
+  const value = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(value.getTime())) return "[tanggal]";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }).format(value);
+}
+
+// Satu sumber redaksi untuk preview, Word dan PDF.
+function buildLeaveLetter(form: LeaveForm, signature: LeaveSignature | null = null): LeaveLetter {
+  const clean = (value: string, placeholder: string) => value.trim().replace(/\s+/g, " ") || placeholder;
+  const name = clean(form.name, "[nama lengkap]");
+  const position = clean(form.position, "[posisi magang]");
+  const title = LEAVE_TITLE;
+  const dateText = form.startDate && form.startDate === form.endDate
+    ? `pada tanggal ${formatLeaveDate(form.startDate)}`
+    : `terhitung mulai tanggal ${form.startDate ? formatLeaveDate(form.startDate) : "[tanggal mulai]"} sampai dengan ${form.endDate ? formatLeaveDate(form.endDate) : "[tanggal selesai]"}`;
+  const opening = `Dengan ini mengajukan permohonan izin untuk tidak mengikuti kegiatan magang ${dateText}, sehubungan dengan `;
+  let reason: string;
+  let responsibility: string;
+  if (form.type === "sakit") {
+    reason = "kondisi kesehatan saya yang kurang baik sehingga memerlukan waktu untuk beristirahat dan memulihkan diri.";
+    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor mengenai tugas dan pekerjaan yang menjadi tanggung jawab saya selama masa izin. Setelah kondisi kesehatan saya membaik, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
+  } else if (form.type === "kegiatan") {
+    const organizer = clean(form.organizer, "");
+    const location = clean(form.location, "");
+    reason = `keikutsertaan saya dalam kegiatan ${clean(form.activity, "[nama kegiatan]")}${organizer ? ` yang diselenggarakan oleh ${organizer}` : ""}${location ? ` di ${location}` : ""}.`;
+    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor serta menyelesaikan tugas dan pekerjaan yang menjadi tanggung jawab saya sebelum periode izin tersebut berlangsung. Setelah kegiatan tersebut selesai, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
+  } else {
+    reason = `adanya ${clean(form.reason, "[keperluan khusus]").replace(/[.!?]+$/, "")}.`;
+    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor serta menyelesaikan tugas dan pekerjaan yang menjadi tanggung jawab saya sebelum periode izin tersebut berlangsung. Setelah masa izin berakhir, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
+  }
+  return {
+    title, name, position: `Peserta Magang (${position})`, program: LEAVE_PROGRAM,
+    paragraphs: [opening + reason, responsibility, LEAVE_CLOSING],
+    signatureDate: `${clean(form.city, "[tempat]")}, ${formatLeaveDate(form.letterDate)}`,
+    signature,
+  };
+}
+
+function saveLeaveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Word asli .docx (bukan HTML yang hanya diubah ekstensinya).
+async function createLeaveWord(letter: LeaveLetter) {
+  const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType, LineRuleType, TabStopType } = await import("docx");
+  const run = (text: string, bold = false) => new TextRun({
+    text, font: "Times New Roman", size: 24, color: "000000", bold,
+  });
+  const spacing = (before = 0, after = 0) => ({
+    before: before * 20, after: after * 20, line: 414, lineRule: LineRuleType.EXACT,
+  });
+  // Ukuran Letter dan margin 1 inci sesuai dokumen contoh.
+  const rows = [
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: spacing(0, 20.7), children: [run(letter.title, true)], keepNext: true }),
+    ...LEAVE_RECIPIENT.map((line, index) => new Paragraph({
+      spacing: spacing(0, index === 2 ? 20.7 : 0), children: [run(line)], keepNext: true,
+    })),
+    new Paragraph({ spacing: spacing(), children: [run("Dengan hormat,")], keepNext: true }),
+    new Paragraph({ spacing: spacing(), children: [run("Saya yang bertanda tangan di bawah ini:")], keepNext: true }),
+    ...([["Nama", letter.name], ["Posisi", letter.position], ["Program", letter.program]]).map(([label, value]) =>
+      new Paragraph({
+        indent: { left: 566 },
+        tabStops: [{ type: TabStopType.LEFT, position: 1420 }],
+        spacing: spacing(), children: [run(`${label}\t: ${value}`)], keepNext: true,
+      })
+    ),
+    ...letter.paragraphs.map((text, index) => new Paragraph({
+      alignment: AlignmentType.JUSTIFIED,
+      indent: { firstLine: 850 },
+      spacing: spacing(index === 0 ? 13 : 0),
+      children: [run(text)],
+      widowControl: true,
+    })),
+    new Paragraph({ alignment: AlignmentType.RIGHT, spacing: spacing(35), children: [run(letter.signatureDate)], keepNext: true, keepLines: true }),
+    new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: spacing(0, letter.signature ? 0 : LEAVE_SIGNATURE_SPACE_PT),
+      children: [run("Hormat saya,")], keepNext: true,
+    }),
+    ...(letter.signature ? [new Paragraph({
+      alignment: AlignmentType.RIGHT,
+      spacing: { before: 0, after: 0, line: LEAVE_SIGNATURE_SPACE_PT * 20, lineRule: LineRuleType.AT_LEAST },
+      children: [new ImageRun({
+        type: "png",
+        data: letter.signature.bytes,
+        transformation: {
+          width: Math.max(1, Math.round(fitLeaveSignature(letter.signature).width * 4 / 3)),
+          height: Math.max(1, Math.round(fitLeaveSignature(letter.signature).height * 4 / 3)),
+        },
+      })],
+      keepNext: true, keepLines: true,
+    })] : []),
+    new Paragraph({ alignment: AlignmentType.RIGHT, spacing: spacing(), children: [run(letter.name, true)], keepLines: true }),
+  ];
+  const doc = new Document({
+    title: letter.title,
+    sections: [{
+      properties: {
+        page: {
+          size: { width: 12240, height: 15840 },
+          margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 },
+        },
+      },
+      children: rows,
+    }],
+  });
+  return Packer.toBlob(doc);
+}
+
+// PDF berupa teks yang dapat diseleksi, bukan screenshot halaman web.
+async function createLeavePdf(letter: LeaveLetter) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(letter.title);
+  const regular = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const pageWidth = 612;
+  const pageHeight = 792;
+  const margin = 72;
+  const size = 12;
+  const lineHeight = 20.7;
+  const right = pageWidth - margin;
+  const usableWidth = pageWidth - margin * 2;
+  let page = pdf.addPage([pageWidth, pageHeight]);
+  let y = pageHeight - margin - size;
+  const width = (text: string, font = regular) => font.widthOfTextAtSize(text, size);
+
+  // Built-in Times Roman memakai WinAnsi. Gagal dengan pesan jelas bila karakter
+  // yang tidak didukung dimasukkan; Word tetap dapat menyimpan karakter Unicode.
+  try {
+    [...LEAVE_RECIPIENT, letter.title, letter.name, letter.position, letter.program, letter.signatureDate, ...letter.paragraphs].forEach((text) => regular.encodeText(text));
+  } catch {
+    throw new Error("PDF tidak mendukung salah satu karakter yang diisi. Gunakan huruf Latin atau unduh versi Word.");
+  }
+
+  function newPage() {
+    page = pdf.addPage([pageWidth, pageHeight]);
+    y = pageHeight - margin - size;
+  }
+  function ensureSpace(height: number) {
+    if (y - height < margin - 2) newPage();
+  }
+  function drawLine(text: string, x: number, font = regular) {
+    page.drawText(text, { x, y, size, font, color: rgb(0, 0, 0) });
+  }
+  function wrapText(text: string, maxWidth: number, firstIndent = 0, font = regular) {
+    const lines: string[] = [];
+    let line = "";
+    let limit = maxWidth - firstIndent;
+    for (const word of text.trim().split(/\s+/)) {
+      if (!word) continue;
+      const combined = line ? `${line} ${word}` : word;
+      if (width(combined, font) <= limit) {
+        line = combined;
+        continue;
+      }
+      if (line) {
+        lines.push(line);
+        line = "";
+        limit = maxWidth;
+      }
+      for (const character of word) {
+        if (line && width(line + character, font) > limit) {
+          lines.push(line);
+          line = "";
+          limit = maxWidth;
+        }
+        line += character;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function textBlock(text: string, options: {
+    align?: "left" | "center" | "right" | "justify";
+    indent?: number; before?: number; after?: number; bold?: boolean;
+  } = {}) {
+    const { align = "left", indent = 0, before = 0, after = 0, bold: isBold = false } = options;
+    const font = isBold ? bold : regular;
+    const lines = wrapText(text, usableWidth, indent, font);
+    if (y - before < margin) newPage();
+    else y -= before;
+    lines.forEach((line, index) => {
+      ensureSpace(0);
+      const lineIndent = index === 0 ? indent : 0;
+      let x = margin + lineIndent;
+      if (align === "center") x = (pageWidth - width(line, font)) / 2;
+      if (align === "right") x = right - width(line, font);
+      const words = line.split(" ");
+      if (align === "justify" && index < lines.length - 1 && words.length > 1) {
+        const total = words.reduce((sum, word) => sum + width(word, font), 0);
+        const gap = (usableWidth - lineIndent - total) / (words.length - 1);
+        for (const word of words) {
+          drawLine(word, x, font);
+          x += width(word, font) + gap;
+        }
+      } else {
+        drawLine(line, x, font);
+      }
+      y -= lineHeight;
+    });
+    y -= after;
+  }
+
+  textBlock(letter.title, { align: "center", bold: true, after: 20.7 });
+  LEAVE_RECIPIENT.forEach((line, index) => textBlock(line, { after: index === 2 ? 20.7 : 0 }));
+  textBlock("Dengan hormat,");
+  textBlock("Saya yang bertanda tangan di bawah ini:");
+  for (const [label, value] of [["Nama", letter.name], ["Posisi", letter.position], ["Program", letter.program]]) {
+    const labelX = margin + 28.3;
+    const colonX = margin + 71;
+    const valueX = colonX + 7;
+    const lines = wrapText(value, right - valueX);
+    lines.forEach((line, index) => {
+      ensureSpace(0);
+      if (index === 0) {
+        drawLine(label, labelX);
+        drawLine(":", colonX);
+      }
+      drawLine(line, valueX);
+      y -= lineHeight;
+    });
+  }
+  letter.paragraphs.forEach((text, index) => textBlock(text, { align: "justify", indent: 42.5, before: index === 0 ? 13 : 0 }));
+  // Blok tanda tangan tetap utuh. Jika ada gambar, tempatkan pada ruang yang sama.
+  const signatureLines = wrapText(letter.signatureDate, usableWidth).length + 1 + wrapText(letter.name, usableWidth, 0, bold).length;
+  const signatureHeight = 35 + signatureLines * lineHeight + LEAVE_SIGNATURE_SPACE_PT;
+  if (y - signatureHeight < margin - lineHeight) newPage();
+  textBlock(letter.signatureDate, { align: "right", before: 35 });
+  textBlock("Hormat saya,", { align: "right" });
+  if (letter.signature) {
+    const image = await pdf.embedPng(letter.signature.bytes);
+    const fitted = fitLeaveSignature(letter.signature);
+    page.drawImage(image, {
+      x: right - fitted.width,
+      y: y - (LEAVE_SIGNATURE_SPACE_PT + fitted.height) / 2 + 8,
+      width: fitted.width,
+      height: fitted.height,
+    });
+  }
+  y -= LEAVE_SIGNATURE_SPACE_PT;
+  textBlock(letter.name, { align: "right", bold: true });
+  const bytes = await pdf.save();
+  return new Blob([Uint8Array.from(bytes).buffer], { type: "application/pdf" });
+}
+
+const leaveInputClass =
+  "w-full min-w-0 rounded-xl border border-white/10 bg-[#09090B] px-3.5 py-3 text-sm text-white placeholder:text-zinc-600 focus:border-[var(--mh-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--mh-primary)] disabled:opacity-50 [color-scheme:dark]";
+
+function LeavePreview({ letter }: { letter: LeaveLetter }) {
+  return (
+    <article aria-label="Pratinjau isi surat" className="break-words rounded-md bg-white px-[7%] py-[8%] text-[clamp(10px,2.7vw,13px)] leading-[1.72] text-black shadow-xl" style={{ fontFamily: '"Times New Roman", Times, serif', fontWeight: 400, minHeight: "100%" }}>
+      <h3 className="mb-[1.72em] text-center font-bold">{letter.title}</h3>
+      <div className="mb-[1.72em]">
+        {LEAVE_RECIPIENT.map((line) => <p key={line}>{line}</p>)}
+      </div>
+      <p>Dengan hormat,</p>
+      <p>Saya yang bertanda tangan di bawah ini:</p>
+      <dl className="ml-[5%] grid grid-cols-[3.8em_0.6em_minmax(0,1fr)]">
+        {[["Nama", letter.name], ["Posisi", letter.position], ["Program", letter.program]].map(([label, value]) => (
+          <div key={label} className="contents"><dt>{label}</dt><dd aria-hidden="true">:</dd><dd>{value}</dd></div>
         ))}
+      </dl>
+      <div className="mt-[0.8em]">
+        {letter.paragraphs.map((text, index) => <p key={index} className="text-justify indent-[2.8em]">{text}</p>)}
+      </div>
+      <div className="mt-[2.6em] text-right">
+        <p>{letter.signatureDate}</p>
+        <p>Hormat saya,</p>
+        <div className="flex h-[4.7em] items-center justify-end">
+          {letter.signature && (
+            <Image
+              src={letter.signature.dataUrl}
+              alt="Tanda tangan peserta"
+              width={letter.signature.width}
+              height={letter.signature.height}
+              unoptimized
+              className="max-h-full max-w-[11em] object-contain"
+              style={{ width: "auto", height: "auto", maxHeight: "4em" }}
+            />
+          )}
+        </div>
+        <p className="font-bold">{letter.name}</p>
+      </div>
+    </article>
+  );
+}
+
+function LeaveTemplateSection() {
+  const [form, setForm] = useState<LeaveForm>(() => emptyLeaveForm());
+  const [downloading, setDownloading] = useState<"docx" | "pdf" | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const [signature, setSignature] = useState<LeaveSignature | null>(null);
+  const [signatureLoading, setSignatureLoading] = useState(false);
+  const [signatureError, setSignatureError] = useState("");
+  const signatureInputRef = useRef<HTMLInputElement>(null);
+  const signatureRequest = useRef(0);
+  const reduceMotion = useReducedMotion();
+  const letter = buildLeaveLetter(form, signature);
+
+  useEffect(() => {
+    setForm((previous) => previous.letterDate ? previous : { ...previous, letterDate: leaveToday() });
+  }, []);
+
+  function clearSignature() {
+    signatureRequest.current += 1;
+    setSignature(null);
+    setSignatureLoading(false);
+    setSignatureError("");
+    if (signatureInputRef.current) signatureInputRef.current.value = "";
+    setMessage("");
+  }
+
+  async function uploadSignature(file: File) {
+    const request = ++signatureRequest.current;
+    setSignature(null);
+    setSignatureLoading(true);
+    setSignatureError("");
+    setError("");
+    setMessage("");
+    try {
+      const result = await readLeaveSignature(file);
+      if (request === signatureRequest.current) setSignature(result);
+    } catch (cause) {
+      if (request === signatureRequest.current) {
+        setSignatureError(cause instanceof Error ? cause.message : "Gambar tanda tangan tidak dapat diproses.");
+      }
+    } finally {
+      if (request === signatureRequest.current) {
+        setSignatureLoading(false);
+        if (signatureInputRef.current) signatureInputRef.current.value = "";
+      }
+    }
+  }
+
+  function update<K extends keyof LeaveForm>(key: K, value: LeaveForm[K]) {
+    // Jangan membawa tanda tangan sebelumnya ketika nama penandatangan diganti.
+    if (key === "name" && form.name !== value) clearSignature();
+    setForm((previous) => ({ ...previous, [key]: value }));
+    setError("");
+    setMessage("");
+  }
+
+  function selectMember(id: string) {
+    clearSignature();
+    const member = members.find((item) => String(item.id) === id);
+    setForm((previous) => ({
+      ...previous,
+      memberId: id,
+      name: member?.name ?? "",
+      position: member?.role ?? "",
+    }));
+    setError("");
+    setMessage("");
+  }
+
+  async function download(format: "docx" | "pdf") {
+    if (downloading || signatureLoading) return;
+    setError("");
+    setMessage("");
+    if (!formRef.current?.reportValidity()) return;
+    if (!form.name.trim() || !form.position.trim() || !form.city.trim()
+      || (form.type === "kegiatan" && !form.activity.trim())
+      || (form.type === "khusus" && !form.reason.trim())) {
+      setError("Lengkapi semua kolom wajib sebelum mengunduh surat.");
+      return;
+    }
+    if (form.endDate < form.startDate) {
+      setError("Tanggal selesai izin tidak boleh sebelum tanggal mulai.");
+      return;
+    }
+    setDownloading(format);
+    try {
+      const snapshot = buildLeaveLetter(form, signature);
+      const blob = format === "docx" ? await createLeaveWord(snapshot) : await createLeavePdf(snapshot);
+      const fileName = snapshot.name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().replace(/\s+/g, "_").slice(0, 100) || "Peserta";
+      saveLeaveBlob(blob, `Surat_Izin_${form.type}_${fileName}.${format}`);
+      setMessage(`File ${format === "docx" ? "Word" : "PDF"} siap diunduh.`);
+    } catch (cause) {
+      console.error("Gagal membuat surat izin:", cause);
+      setError(cause instanceof Error && cause.message.startsWith("PDF tidak mendukung")
+        ? cause.message
+        : "Surat belum berhasil dibuat. Coba unduh kembali.");
+    } finally {
+      setDownloading(null);
+    }
+  }
+
+  return (
+    <section id="template-surat-izin" aria-labelledby="leave-title" className="relative z-10 mx-auto max-w-7xl scroll-mt-24 px-4 py-24 sm:px-6 lg:px-10">
+      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
+        <h2 id="leave-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Template <span className="mh-gradient-text">Surat Izin.</span></h2>
+        <p className="mt-4 text-sm text-zinc-400 md:text-base">Buat surat permohonan izin MagangHub BPS Kabupaten Karangasem dan unduh dalam format Word atau PDF.</p>
+      </motion.div>
+
+      <div role="group" aria-label="Jenis surat izin" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {leaveTypes.map(({ id, label, description, icon: Icon }) => (
+          <button key={id} type="button" disabled={!!downloading} aria-pressed={form.type === id} onClick={() => update("type", id)}
+            className={`relative flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors sm:p-5 ${form.type === id ? "mh-border-strong mh-bg-soft mh-glow" : "mh-border-soft mh-border-hover bg-[#141316]"}`}>
+            <span className={`mh-bg-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${form.type === id ? "mh-text-light" : "text-zinc-400"}`}><Icon size={23} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-white">{label}</span>
+              <span className="mt-1 block text-xs text-zinc-400">{description}</span>
+            </span>
+            {form.type === id && <CheckCircle2 className="mh-text shrink-0" size={18} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="mh-border mh-glow min-w-0 rounded-2xl border bg-[#141316] p-4 sm:p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="mh-text mh-bg-soft flex h-10 w-10 items-center justify-center rounded-xl"><FileText size={22} aria-hidden="true" /></div>
+            <h3 className="text-xl font-bold text-white">Data surat</h3>
+          </div>
+          <form ref={formRef} onSubmit={(event) => { event.preventDefault(); void download("docx"); }}>
+            <fieldset disabled={!!downloading || signatureLoading} className="min-w-0 space-y-5">
+              <label className="block text-sm font-medium text-zinc-200">
+                Pilih peserta magang
+                <select className={`mt-2 ${leaveInputClass}`} value={form.memberId} onChange={(event) => selectMember(event.target.value)}>
+                  <option value="">Isi identitas manual</option>
+                  {members.map((member) => <option key={member.id} value={String(member.id)}>{member.name}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-medium text-zinc-200">
+                Nama lengkap <span className="mh-text">*</span>
+                <input required maxLength={120} className={`mt-2 ${leaveInputClass}`} value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="Nama lengkap peserta" />
+              </label>
+              <label className="block text-sm font-medium text-zinc-200">
+                Posisi magang <span className="mh-text">*</span>
+                <input required maxLength={90} className={`mt-2 ${leaveInputClass}`} value={form.position} onChange={(event) => update("position", event.target.value)} placeholder="Contoh: Staf Umum" />
+              </label>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block min-w-0 text-sm font-medium text-zinc-200">
+                  Tempat surat <span className="mh-text">*</span>
+                  <input required maxLength={60} className={`mt-2 ${leaveInputClass}`} value={form.city} onChange={(event) => update("city", event.target.value)} placeholder="Amlapura" />
+                </label>
+                <label className="block min-w-0 text-sm font-medium text-zinc-200">
+                  Tanggal surat <span className="mh-text">*</span>
+                  <input required type="date" className={`mt-2 ${leaveInputClass}`} value={form.letterDate} onChange={(event) => update("letterDate", event.target.value)} />
+                </label>
+                <label className="block min-w-0 text-sm font-medium text-zinc-200">
+                  Tanggal mulai izin <span className="mh-text">*</span>
+                  <input required type="date" className={`mt-2 ${leaveInputClass}`} value={form.startDate} onChange={(event) => {
+                    const startDate = event.target.value;
+                    setForm((previous) => ({ ...previous, startDate, endDate: !previous.endDate || previous.endDate < startDate ? startDate : previous.endDate }));
+                    setMessage(""); setError("");
+                  }} />
+                </label>
+                <label className="block min-w-0 text-sm font-medium text-zinc-200">
+                  Tanggal selesai izin <span className="mh-text">*</span>
+                  <input required type="date" min={form.startDate || undefined} className={`mt-2 ${leaveInputClass}`} value={form.endDate} onChange={(event) => update("endDate", event.target.value)} />
+                </label>
+              </div>
+              {form.type === "sakit" && (
+                <div className="mh-bg-subtle mh-border rounded-xl border p-3 text-xs leading-relaxed text-zinc-300">
+                  Alasan sakit menggunakan redaksi standar. Tidak perlu menuliskan diagnosis atau informasi medis pribadi.
+                </div>
+              )}
+              {form.type === "kegiatan" && (
+                <div className="space-y-4">
+                  <label className="block text-sm font-medium text-zinc-200">
+                    Nama kegiatan <span className="mh-text">*</span>
+                    <input required maxLength={100} className={`mt-2 ${leaveInputClass}`} value={form.activity} onChange={(event) => update("activity", event.target.value)} placeholder="Contoh: Seminar Nasional" />
+                  </label>
+                  <label className="block text-sm font-medium text-zinc-200">
+                    Penyelenggara <span className="text-xs font-normal text-zinc-500">(opsional)</span>
+                    <input maxLength={85} className={`mt-2 ${leaveInputClass}`} value={form.organizer} onChange={(event) => update("organizer", event.target.value)} placeholder="Nama instansi / penyelenggara" />
+                  </label>
+                  <label className="block text-sm font-medium text-zinc-200">
+                    Lokasi kegiatan <span className="text-xs font-normal text-zinc-500">(opsional)</span>
+                    <input maxLength={85} className={`mt-2 ${leaveInputClass}`} value={form.location} onChange={(event) => update("location", event.target.value)} placeholder="Tempat kegiatan" />
+                  </label>
+                </div>
+              )}
+              {form.type === "khusus" && (
+                <label className="block text-sm font-medium text-zinc-200">
+                  Keperluan khusus <span className="mh-text">*</span>
+                  <textarea required rows={3} maxLength={240} className={`mt-2 resize-y ${leaveInputClass}`} value={form.reason} onChange={(event) => update("reason", event.target.value)} placeholder="Contoh: keperluan keluarga di luar kota" />
+                  <span className="mt-1 block text-right text-xs font-normal text-zinc-500">{form.reason.length}/240</span>
+                </label>
+              )}
+              <div className="mh-border-soft rounded-xl border bg-[#09090B]/60 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="leave-signature-file" className="text-sm font-semibold text-zinc-200">Tanda tangan <span className="text-xs font-normal text-zinc-500">(opsional)</span></label>
+                  {signature && <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-emerald-400"><CheckCircle2 size={14} aria-hidden="true" /> Terpasang</span>}
+                </div>
+                <p id="leave-signature-help" className="mt-2 text-xs leading-relaxed text-zinc-400">Unggah gambar tanda tangan milik sendiri, sebaiknya PNG transparan. PNG atau JPG/JPEG, maksimal 5 MB.</p>
+                <input
+                  id="leave-signature-file"
+                  ref={signatureInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                  aria-describedby="leave-signature-help"
+                  className="sr-only"
+                  onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadSignature(file); }}
+                />
+                <button type="button" onClick={() => signatureInputRef.current?.click()} disabled={signatureLoading || !!downloading} className="mh-social mt-3 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold disabled:opacity-50">
+                  <Upload size={17} aria-hidden="true" />
+                  {signatureLoading ? "Memproses gambar..." : signature ? "Ganti tanda tangan" : "Unggah tanda tangan"}
+                </button>
+                {signature && (
+                  <div className="mt-3 flex min-w-0 items-center gap-3 rounded-lg border border-white/10 p-2.5">
+                    <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white p-1">
+                      <Image src={signature.dataUrl} alt="Gambar tanda tangan terpilih" width={signature.width} height={signature.height} unoptimized className="h-full w-full object-contain" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-zinc-200" title={signature.name}>{signature.name}</p>
+                      <button type="button" onClick={clearSignature} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-red-300 hover:text-red-200"><Trash2 size={13} aria-hidden="true" /> Hapus</button>
+                    </div>
+                  </div>
+                )}
+                {signatureError && <p role="alert" className="mt-2 text-xs leading-relaxed text-red-300">{signatureError}</p>}
+                <p className="mt-3 text-xs leading-relaxed text-zinc-500">Gambar hanya digunakan dalam pratinjau dan file surat yang kamu unduh.</p>
+              </div>
+            </fieldset>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button type="submit" disabled={!!downloading || signatureLoading} className="mh-bg-solid flex min-w-0 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-[#09090B] transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60">
+                <FileDown size={18} aria-hidden="true" /> {downloading === "docx" ? "Membuat Word..." : "Unduh Word"}
+              </button>
+              <button type="button" disabled={!!downloading || signatureLoading} onClick={() => void download("pdf")} className="mh-social flex min-w-0 items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60">
+                <Download size={18} aria-hidden="true" /> {downloading === "pdf" ? "Membuat PDF..." : "Unduh PDF"}
+              </button>
+            </div>
+            <button type="button" disabled={!!downloading} onClick={() => { clearSignature(); setForm(emptyLeaveForm(leaveToday())); setMessage(""); setError(""); }} className="mh-hover-text mt-4 flex items-center gap-2 text-sm text-zinc-400 disabled:opacity-50">
+              <RotateCcw size={15} aria-hidden="true" /> Reset formulir
+            </button>
+            {error && <p role="alert" className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+            {message && <p role="status" className="mt-4 text-sm text-emerald-400">{message}</p>}
+            <p className="mt-4 text-xs leading-relaxed text-zinc-500">Data diolah langsung di browser. Surat tidak dikirim ke server dan belum merupakan persetujuan izin dari mentor.</p>
+          </form>
+        </div>
+
+        <div className="mh-border min-w-0 overflow-hidden rounded-2xl border bg-[#141316]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-4 sm:px-5">
+            <div className="flex items-center gap-2"><FileText className="mh-text" size={18} aria-hidden="true" /><h3 className="font-semibold text-white">Pratinjau surat</h3></div>
+            <span className="text-xs text-zinc-400">Times New Roman · 12 pt</span>
+          </div>
+          <div className="bg-[#242328] p-3 sm:p-5">
+            <LeavePreview letter={letter} />
+          </div>
+          <p className="px-4 py-3 text-xs leading-relaxed text-zinc-400 sm:px-5">Periksa identitas, tanggal, redaksi, dan tanda tangan sebelum mengunduh. Jika tidak mengunggah gambar, tanda tangan dapat diisi secara manual setelah surat dibuat.</p>
+        </div>
       </div>
     </section>
   );
 }
+
 
 export default function HomePage() {
   const [activeSection, setActiveSection] =
@@ -1880,11 +2567,13 @@ export default function HomePage() {
 
       <ActivitiesSection />
 
-      {/* LAINNYA — satu tujuan navigasi untuk dua section */}
+      {/* LAINNYA — kalender, template surat izin, dan dokumentasi */}
       <div id="others" className="scroll-mt-24" role="region" aria-label="Lainnya">
         <CalendarSection />
 
-        <InternalAccessSection />
+        <LeaveTemplateSection />
+
+        <DocumentationSection />
       </div>
 
       {/* ========================================
