@@ -33,7 +33,6 @@ import {
   LogIn,
   FolderOpen,
   LayoutDashboard,
-  ChartNoAxesColumn,
 } from "lucide-react";
 
 import { FaInstagram } from "react-icons/fa";
@@ -132,7 +131,7 @@ const members = [
     role: "Staf Umum",
     studyProgram: "Administrasi Publik",
     university: "Universitas Brawijaya",
-    image: "/member-6.jpg",
+    image: "/member-6.png",
     instagram: "",
   },
   {
@@ -1248,10 +1247,24 @@ function HeroChartBackground() {
 }
 
 // ========================================
-// LEADERSHIP — PERIODE 3
+// LEADERSHIP — PERIODE 1–4
 // ========================================
 
 const leadershipPeriods = [
+  {
+    // Susunan sementara; Wakil dan koordinator dapat disesuaikan.
+    period: 2,
+    chair: { memberId: 3, name: "Astri", position: "Ketua" },
+    vice: { memberId: 6, name: "Gray", position: "Wakil Ketua" },
+    coordinators: [
+      { memberId: 7, name: "Okta", position: "Koordinator Keuangan" },
+      { memberId: 1, name: "Surya", position: "Koordinator Olahraga" },
+      { memberId: 8, name: "Ririn", position: "Koordinator Administrasi" },
+      { memberId: 5, name: "Utari", position: "Koordinator Humas dan Komunikasi" },
+      { memberId: 4, name: "Enjel", position: "Koordinator Pariwisata Rekreasi" },
+      { memberId: 2, name: "Yogananda", position: "Koordinator Sarana dan Prasarana" },
+    ],
+  },
   {
     period: 3,
     chair: { memberId: 4, name: "Enjel", position: "Ketua" },
@@ -1263,6 +1276,19 @@ const leadershipPeriods = [
       { memberId: 3, name: "Astri", position: "Koordinator Humas dan Komunikasi" },
       { memberId: 5, name: "Utari", position: "Koordinator Pariwisata Rekreasi" },
       { memberId: 7, name: "Okta", position: "Koordinator Sarana dan Prasarana" },
+    ],
+  },
+  {
+    period: 4,
+    chair: { memberId: 5, name: "Utari", position: "Presiden" },
+    vice: { memberId: 2, name: "Yogananda", position: "Wakil Presiden" },
+    coordinators: [
+      { memberId: 6, name: "Gray", position: "Koordinator Keuangan" },
+      { memberId: 3, name: "Astri", position: "Koordinator Olahraga" },
+      { memberId: 1, name: "Surya", position: "Koordinator Humas dan Komunikasi" },
+      { memberId: 4, name: "Enjel", position: "Koordinator Administrasi" },
+      { memberId: 8, name: "Ririn", position: "Koordinator Sarana dan Prasarana" },
+      { memberId: 7, name: "Okta", position: "Koordinator Pariwisata Rekreasi" },
     ],
   },
 ];
@@ -1295,7 +1321,7 @@ function LeadershipCard({ person }: {
 }
 
 function LeadershipSection() {
-  const [period, setPeriod] = useState(3);
+  const [period, setPeriod] = useState(4);
   const reduceMotion = useReducedMotion();
   const current = leadershipPeriods.find((item) => item.period === period);
 
@@ -1306,8 +1332,8 @@ function LeadershipSection() {
         <p className="mh-text mb-4 font-mono text-xs uppercase tracking-[0.25em]">Organizational Structure</p>
         <h2 id="leadership-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Kepemimpinan<span className="mh-gradient-text">.</span></h2>
         <p className="mt-4 text-sm leading-relaxed text-zinc-400 md:text-base">Struktur kepengurusan MagangHub BPS Kabupaten Karangasem.</p>
-        <div role="group" aria-label="Pilih periode kepemimpinan" className="mh-border mx-auto mt-7 inline-flex gap-1 rounded-xl border bg-[#141316] p-1.5">
-          {[1, 2, 3].map((item) => (
+        <div role="group" aria-label="Pilih periode kepemimpinan" className="mh-border mx-auto mt-7 inline-flex max-w-full flex-wrap justify-center gap-1 rounded-xl border bg-[#141316] p-1.5">
+          {[1, 2, 3, 4].map((item) => (
             <button key={item} type="button" onClick={() => setPeriod(item)} aria-pressed={period === item} className={`rounded-lg border px-3 py-2 text-xs font-medium sm:px-5 sm:text-sm ${period === item ? "mh-border mh-bg-soft mh-text-light" : "mh-hover-text border-transparent text-zinc-400"}`}>
               Periode {item}
             </button>
@@ -1319,22 +1345,25 @@ function LeadershipSection() {
           {current ? (
             <div aria-label={`Bagan kepemimpinan periode ${period}`} className="mx-auto max-w-[1128px]">
               <p className="mh-text mb-8 text-center font-mono text-xs uppercase tracking-[0.2em]">Periode {period}</p>
-              {/* Ketua */}
+              {period === 2 && (
+                <p className="mb-5 -mt-5 text-center text-xs text-zinc-400">Susunan sementara</p>
+              )}
+              {/* Ketua / Presiden */}
               <div className="mx-auto w-full max-w-[176px] xl:w-[calc((100%_-_72px)/6)]"><LeadershipCard person={current.chair} /></div>
               <div aria-hidden="true" className="mh-bg-solid mx-auto h-8 w-px opacity-60" />
-              {/* Wakil Ketua */}
+              {/* Wakil Ketua / Wakil Presiden */}
               <div className="mx-auto w-full max-w-[176px] xl:w-[calc((100%_-_72px)/6)]"><LeadershipCard person={current.vice} /></div>
               <div aria-hidden="true" className="mh-bg-solid mx-auto h-8 w-px opacity-60" />
               {/* Semua koordinator berada pada level yang sama.
                   Mobile: satu batang vertikal dengan enam cabang.
                   Desktop: satu garis horizontal dengan enam cabang. */}
-              <div className="relative">
+              <div className="relative mx-auto w-full max-w-[204px] xl:max-w-none">
                 <div aria-hidden="true" className="mh-bg-solid absolute left-[8.333333%] right-[8.333333%] top-0 hidden h-px opacity-60 xl:block" />
                 <div aria-hidden="true" className="mh-bg-solid absolute left-0 right-1/2 top-0 h-px opacity-60 xl:hidden" />
-                <div aria-hidden="true" className="mh-bg-solid absolute bottom-0 left-0 top-0 w-px opacity-60 xl:hidden" />
                 <ul className="grid list-none grid-cols-1 gap-4 pl-7 xl:grid-cols-6 xl:gap-0 xl:pl-0">
-                  {current.coordinators.map((person) => (
+                  {current.coordinators.map((person, index) => (
                     <li key={person.memberId} className="relative flex min-w-0 flex-col xl:px-1.5 xl:pt-8">
+                      <div aria-hidden="true" className={`mh-bg-solid absolute left-[-28px] top-0 w-px opacity-60 xl:hidden ${index === current.coordinators.length - 1 ? "bottom-1/2" : "-bottom-4"}`} />
                       <div aria-hidden="true" className="mh-bg-solid absolute left-[-28px] top-1/2 h-px w-7 opacity-60 xl:left-1/2 xl:top-0 xl:h-8 xl:w-px" />
                       <LeadershipCard person={person} />
                     </li>
@@ -1535,46 +1564,6 @@ function InternalAccessSection() {
             </Link>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-// ========================================
-// STATISTIK KETERLAMBATAN
-// ========================================
-// Data kosong berarti belum tersedia, bukan nol keterlambatan.
-// Isi hanya dari catatan kehadiran yang sah, dan tampilkan secara publik
-// hanya jika memang diizinkan. Gunakan satu entri per anggota per periode.
-type LateRecord = { memberId: number; period: number; count: number };
-const lateRecords: LateRecord[] = [];
-
-function StatisticsSection() {
-  const [period, setPeriod] = useState(3);
-  const reduceMotion = useReducedMotion();
-  const ranking = lateRecords.filter((item) => item.period === period && Number.isInteger(item.count) && item.count >= 0 && members.some((member) => member.id === item.memberId)).sort((a, b) => b.count - a.count);
-  const maxCount = ranking[0]?.count ?? 0;
-  return (
-    <section id="statistics" aria-labelledby="statistics-title" className="relative z-10 mx-auto max-w-5xl scroll-mt-24 px-4 py-24 sm:px-6">
-      <motion.div variants={fadeUp} initial={reduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true }} transition={{ duration: reduceMotion ? 0 : 0.6 }} className="mb-10 text-center">
-        <h2 id="statistics-title" className="text-4xl font-bold tracking-tight text-white md:text-5xl">Statistik <span className="mh-gradient-text">Keterlambatan.</span></h2>
-        <p className="mt-4 text-sm text-zinc-400">Peringkat berdasarkan jumlah keterlambatan anggota per periode.</p>
-      </motion.div>
-      <div className="mh-border mh-glow rounded-2xl border bg-[#141316] p-4 sm:p-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3"><ChartNoAxesColumn className="mh-text" size={25} /><h3 className="font-bold text-white">Keterlambatan terbanyak</h3></div>
-          <select aria-label="Periode statistik" value={period} onChange={(event) => setPeriod(Number(event.target.value))} className="mh-border rounded-lg border bg-[#09090B] px-3 py-2 text-sm text-white">{calendarPeriods.map((item) => <option key={item.period} value={item.period}>Periode {item.period}</option>)}</select>
-        </div>
-        {ranking.length === 0 ? (
-          <div className="mh-border-soft rounded-xl border border-dashed px-4 py-12 text-center" role="status"><ChartNoAxesColumn size={36} className="mh-text mx-auto mb-3 opacity-60" /><p className="font-semibold text-white">Data keterlambatan belum tersedia</p><p className="mt-2 text-xs text-zinc-400">Belum ada catatan untuk Periode {period}.</p></div>
-        ) : (
-          <ol className="space-y-4" aria-label="Peringkat keterlambatan">
-            {ranking.map((record) => {
-              const member = members.find((item) => item.id === record.memberId);
-              return <li key={record.memberId} className="mh-border-soft rounded-xl border bg-[#09090B] p-4"><div className="mb-3 flex items-center gap-3"><span className="mh-text font-mono text-sm">{String(ranking.findIndex((item) => item.count === record.count) + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1 text-sm font-semibold text-white">{member?.name}</span><span className="mh-text-light shrink-0 text-sm font-bold">{record.count} kali</span></div><div className="h-2 overflow-hidden rounded-full bg-white/10"><motion.div initial={false} animate={{ width: `${maxCount ? record.count / maxCount * 100 : 0}%` }} transition={{ duration: reduceMotion ? 0 : 0.5 }} className="mh-bg-solid h-full rounded-full" /></div></li>;
-            })}
-          </ol>
-        )}
       </div>
     </section>
   );
@@ -1891,11 +1880,9 @@ export default function HomePage() {
 
       <ActivitiesSection />
 
-      {/* LAINNYA — satu tujuan navigasi untuk tiga section */}
+      {/* LAINNYA — satu tujuan navigasi untuk dua section */}
       <div id="others" className="scroll-mt-24" role="region" aria-label="Lainnya">
         <CalendarSection />
-
-        <StatisticsSection />
 
         <InternalAccessSection />
       </div>
