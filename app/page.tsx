@@ -1597,9 +1597,7 @@ type LeaveForm = {
   letterDate: string;
   startDate: string;
   endDate: string;
-  activity: string;
-  organizer: string;
-  location: string;
+  activityReason: string;
   reason: string;
 };
 // Foto tanda tangan diproses di perangkat pengguna, tanpa upload ke server.
@@ -1691,7 +1689,7 @@ function emptyLeaveForm(today = ""): LeaveForm {
   return {
     type: "sakit", memberId: "", name: "", position: "", city: "Amlapura",
     letterDate: today, startDate: "", endDate: "",
-    activity: "", organizer: "", location: "", reason: "",
+    activityReason: "", reason: "",
   };
 }
 
@@ -1702,6 +1700,22 @@ function formatLeaveDate(date: string) {
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
   }).format(value);
+}
+
+// Kolom alasan adalah kelanjutan dari "sehubungan dengan". Jika pengguna
+// menyalin awalan tersebut atau tanda baca di akhir, rapikan agar tidak berulang.
+function normalizeLeaveReason(value: string): string {
+  return value
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^sehubungan\s+dengan(?:\s+|$)/i, "")
+    .replace(/[.!?]+$/, "")
+    .trim()
+    .replace(/^(Keperluan|Keikutsertaan|Menghadiri|Mengikuti|Adanya|Pelaksanaan)\b/i, (word) => word.toLowerCase());
+}
+
+function hasLeaveReason(value: string): boolean {
+  return /[\p{L}\p{N}]/u.test(normalizeLeaveReason(value));
 }
 
 // Satu sumber redaksi untuk preview, Word dan PDF.
@@ -1717,12 +1731,10 @@ function buildLeaveLetter(form: LeaveForm, signature: LeaveSignature | null = nu
   let reason: string;
   if (form.type === "sakit") {
     reason = "kondisi kesehatan saya yang kurang baik sehingga memerlukan waktu untuk beristirahat dan memulihkan diri.";
-  } else if (form.type === "kegiatan") {
-    const organizer = clean(form.organizer, "");
-    const location = clean(form.location, "");
-    reason = `keikutsertaan saya dalam kegiatan ${clean(form.activity, "[nama kegiatan]")}${organizer ? ` yang diselenggarakan oleh ${organizer}` : ""}${location ? ` di ${location}` : ""}.`;
   } else {
-    reason = `adanya ${clean(form.reason, "[keperluan khusus]").replace(/[.!?]+$/, "")}.`;
+    const inputReason = form.type === "kegiatan" ? form.activityReason : form.reason;
+    const fallback = form.type === "kegiatan" ? "[alasan izin kegiatan]" : "[alasan izin khusus]";
+    reason = `${hasLeaveReason(inputReason) ? normalizeLeaveReason(inputReason) : fallback}.`;
   }
   return {
     title, name, position: `Peserta Magang (${position})`, program: LEAVE_PROGRAM,
@@ -2066,8 +2078,8 @@ function LeaveTemplateSection() {
     setMessage("");
     if (!formRef.current?.reportValidity()) return;
     if (!form.name.trim() || !form.position.trim() || !form.city.trim()
-      || (form.type === "kegiatan" && !form.activity.trim())
-      || (form.type === "khusus" && !form.reason.trim())) {
+      || (form.type === "kegiatan" && !hasLeaveReason(form.activityReason))
+      || (form.type === "khusus" && !hasLeaveReason(form.reason))) {
       setError("Lengkapi semua kolom wajib sebelum mengunduh surat.");
       return;
     }
@@ -2164,26 +2176,37 @@ function LeaveTemplateSection() {
                 </div>
               )}
               {form.type === "kegiatan" && (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <label className="block text-sm font-medium text-zinc-200">
-                    Nama kegiatan <span className="mh-text">*</span>
-                    <input required maxLength={100} className={`mt-2 ${leaveInputClass}`} value={form.activity} onChange={(event) => update("activity", event.target.value)} placeholder="Contoh: Seminar Nasional" />
+                    Alasan izin <span className="mh-text">*</span>
+                    <textarea
+                      required
+                      rows={4}
+                      maxLength={240}
+                      className={`mt-2 resize-y ${leaveInputClass}`}
+                      value={form.activityReason}
+                      onChange={(event) => update("activityReason", event.target.value)}
+                      placeholder="Contoh: keperluan mengikuti upacara keagamaan bersama keluarga"
+                      aria-describedby="leave-activity-reason-help"
+                    />
+                    <span className="mt-1 block text-right text-xs font-normal text-zinc-500">{form.activityReason.length}/240</span>
                   </label>
-                  <label className="block text-sm font-medium text-zinc-200">
-                    Penyelenggara <span className="text-xs font-normal text-zinc-500">(opsional)</span>
-                    <input maxLength={85} className={`mt-2 ${leaveInputClass}`} value={form.organizer} onChange={(event) => update("organizer", event.target.value)} placeholder="Nama instansi / penyelenggara" />
-                  </label>
-                  <label className="block text-sm font-medium text-zinc-200">
-                    Lokasi kegiatan <span className="text-xs font-normal text-zinc-500">(opsional)</span>
-                    <input maxLength={85} className={`mt-2 ${leaveInputClass}`} value={form.location} onChange={(event) => update("location", event.target.value)} placeholder="Tempat kegiatan" />
-                  </label>
+                  <div id="leave-activity-reason-help" className="mh-bg-subtle mh-border rounded-xl border p-3 text-xs leading-relaxed text-zinc-300">
+                    Isi lanjutan kalimat “sehubungan dengan”, misalnya:
+                    <ul className="mt-2 list-disc space-y-1 pl-4">
+                      <li>keperluan mengikuti upacara keagamaan</li>
+                      <li>keperluan menghadiri upacara pernikahan keluarga</li>
+                      <li>keikutsertaan saya dalam seminar yang diselenggarakan oleh Universitas Udayana</li>
+                    </ul>
+                  </div>
                 </div>
               )}
               {form.type === "khusus" && (
                 <label className="block text-sm font-medium text-zinc-200">
-                  Keperluan khusus <span className="mh-text">*</span>
-                  <textarea required rows={3} maxLength={240} className={`mt-2 resize-y ${leaveInputClass}`} value={form.reason} onChange={(event) => update("reason", event.target.value)} placeholder="Contoh: keperluan keluarga di luar kota" />
+                  Alasan izin <span className="mh-text">*</span>
+                  <textarea required rows={3} maxLength={240} className={`mt-2 resize-y ${leaveInputClass}`} value={form.reason} onChange={(event) => update("reason", event.target.value)} placeholder="Contoh: keperluan keluarga di luar kota" aria-describedby="leave-special-reason-help" />
                   <span className="mt-1 block text-right text-xs font-normal text-zinc-500">{form.reason.length}/240</span>
+                  <span id="leave-special-reason-help" className="mt-2 block text-xs font-normal leading-relaxed text-zinc-400">Isi alasan sebagai lanjutan kalimat “sehubungan dengan”.</span>
                 </label>
               )}
               <div className="mh-border-soft rounded-xl border bg-[#09090B]/60 p-4">
