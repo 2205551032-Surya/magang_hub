@@ -1579,7 +1579,7 @@ const LEAVE_RECIPIENT = [
   "Badan Pusat Statistik Kabupaten Karangasem",
   "di tempat",
 ];
-const LEAVE_CLOSING = "Demikian surat permohonan izin ini saya sampaikan. Besar harapan saya agar permohonan ini dapat dipertimbangkan dan diberikan persetujuan. Atas perhatian dan kebijaksanaan Bapak/Ibu, saya mengucapkan terima kasih.";
+const LEAVE_CLOSING = "Demikian surat permohonan izin ini saya sampaikan. Atas perhatian dan pengertian Bapak/Ibu, saya mengucapkan terima kasih.";
 
 const leaveTypes = [
   { id: "sakit", label: "Izin Sakit", description: "Kondisi kesehatan", icon: Stethoscope },
@@ -1612,9 +1612,10 @@ type LeaveSignature = {
 };
 
 const LEAVE_SIGNATURE_MAX_BYTES = 5 * 1024 * 1024;
-const LEAVE_SIGNATURE_WIDTH_PT = 132;
-const LEAVE_SIGNATURE_HEIGHT_PT = 48;
-const LEAVE_SIGNATURE_SPACE_PT = 58;
+const LEAVE_SIGNATURE_WIDTH_PT = 198;
+const LEAVE_SIGNATURE_HEIGHT_PT = 72;
+const LEAVE_SIGNATURE_SPACE_PT = 84;
+const LEAVE_UNSIGNED_SIGNATURE_SPACE_PT = 58;
 
 function fitLeaveSignature(signature: Pick<LeaveSignature, "width" | "height">) {
   const scale = Math.min(
@@ -1714,22 +1715,18 @@ function buildLeaveLetter(form: LeaveForm, signature: LeaveSignature | null = nu
     : `terhitung mulai tanggal ${form.startDate ? formatLeaveDate(form.startDate) : "[tanggal mulai]"} sampai dengan ${form.endDate ? formatLeaveDate(form.endDate) : "[tanggal selesai]"}`;
   const opening = `Dengan ini mengajukan permohonan izin untuk tidak mengikuti kegiatan magang ${dateText}, sehubungan dengan `;
   let reason: string;
-  let responsibility: string;
   if (form.type === "sakit") {
     reason = "kondisi kesehatan saya yang kurang baik sehingga memerlukan waktu untuk beristirahat dan memulihkan diri.";
-    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor mengenai tugas dan pekerjaan yang menjadi tanggung jawab saya selama masa izin. Setelah kondisi kesehatan saya membaik, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
   } else if (form.type === "kegiatan") {
     const organizer = clean(form.organizer, "");
     const location = clean(form.location, "");
     reason = `keikutsertaan saya dalam kegiatan ${clean(form.activity, "[nama kegiatan]")}${organizer ? ` yang diselenggarakan oleh ${organizer}` : ""}${location ? ` di ${location}` : ""}.`;
-    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor serta menyelesaikan tugas dan pekerjaan yang menjadi tanggung jawab saya sebelum periode izin tersebut berlangsung. Setelah kegiatan tersebut selesai, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
   } else {
     reason = `adanya ${clean(form.reason, "[keperluan khusus]").replace(/[.!?]+$/, "")}.`;
-    responsibility = "Sebagai bentuk tanggung jawab, saya akan berkoordinasi dengan mentor serta menyelesaikan tugas dan pekerjaan yang menjadi tanggung jawab saya sebelum periode izin tersebut berlangsung. Setelah masa izin berakhir, saya akan kembali mengikuti kegiatan magang sebagaimana mestinya.";
   }
   return {
     title, name, position: `Peserta Magang (${position})`, program: LEAVE_PROGRAM,
-    paragraphs: [opening + reason, responsibility, LEAVE_CLOSING],
+    paragraphs: [opening + reason, LEAVE_CLOSING],
     signatureDate: `${clean(form.city, "[tempat]")}, ${formatLeaveDate(form.letterDate)}`,
     signature,
   };
@@ -1780,7 +1777,7 @@ async function createLeaveWord(letter: LeaveLetter) {
     new Paragraph({ alignment: AlignmentType.RIGHT, spacing: spacing(35), children: [run(letter.signatureDate)], keepNext: true, keepLines: true }),
     new Paragraph({
       alignment: AlignmentType.RIGHT,
-      spacing: spacing(0, letter.signature ? 0 : LEAVE_SIGNATURE_SPACE_PT),
+      spacing: spacing(0, letter.signature ? 0 : LEAVE_UNSIGNED_SIGNATURE_SPACE_PT),
       children: [run("Hormat saya,")], keepNext: true,
     }),
     ...(letter.signature ? [new Paragraph({
@@ -1930,7 +1927,8 @@ async function createLeavePdf(letter: LeaveLetter) {
   letter.paragraphs.forEach((text, index) => textBlock(text, { align: "justify", indent: 42.5, before: index === 0 ? 13 : 0 }));
   // Blok tanda tangan tetap utuh. Jika ada gambar, tempatkan pada ruang yang sama.
   const signatureLines = wrapText(letter.signatureDate, usableWidth).length + 1 + wrapText(letter.name, usableWidth, 0, bold).length;
-  const signatureHeight = 35 + signatureLines * lineHeight + LEAVE_SIGNATURE_SPACE_PT;
+  const signatureSpace = letter.signature ? LEAVE_SIGNATURE_SPACE_PT : LEAVE_UNSIGNED_SIGNATURE_SPACE_PT;
+  const signatureHeight = 35 + signatureLines * lineHeight + signatureSpace;
   if (y - signatureHeight < margin - lineHeight) newPage();
   textBlock(letter.signatureDate, { align: "right", before: 35 });
   textBlock("Hormat saya,", { align: "right" });
@@ -1939,12 +1937,12 @@ async function createLeavePdf(letter: LeaveLetter) {
     const fitted = fitLeaveSignature(letter.signature);
     page.drawImage(image, {
       x: right - fitted.width,
-      y: y - (LEAVE_SIGNATURE_SPACE_PT + fitted.height) / 2 + 8,
+      y: y - (signatureSpace + fitted.height) / 2 + 8,
       width: fitted.width,
       height: fitted.height,
     });
   }
-  y -= LEAVE_SIGNATURE_SPACE_PT;
+  y -= signatureSpace;
   textBlock(letter.name, { align: "right", bold: true });
   const bytes = await pdf.save();
   return new Blob([Uint8Array.from(bytes).buffer], { type: "application/pdf" });
@@ -1973,7 +1971,7 @@ function LeavePreview({ letter }: { letter: LeaveLetter }) {
       <div className="mt-[2.6em] text-right">
         <p>{letter.signatureDate}</p>
         <p>Hormat saya,</p>
-        <div className="flex h-[4.7em] items-center justify-end">
+        <div className={`flex items-center justify-end ${letter.signature ? "h-[7em]" : "h-[4.7em]"}`}>
           {letter.signature && (
             <Image
               src={letter.signature.dataUrl}
@@ -1981,8 +1979,8 @@ function LeavePreview({ letter }: { letter: LeaveLetter }) {
               width={letter.signature.width}
               height={letter.signature.height}
               unoptimized
-              className="max-h-full max-w-[11em] object-contain"
-              style={{ width: "auto", height: "auto", maxHeight: "4em" }}
+              className="max-h-full max-w-[16.5em] object-contain"
+              style={{ width: "auto", height: "auto", maxHeight: "6em" }}
             />
           )}
         </div>
